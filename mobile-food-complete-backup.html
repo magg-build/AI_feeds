@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>你的美食专题 - 个性化美食频道</title>
+  <!-- 引入Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 引入Google字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#FF6B35', // 温暖橙色作为主色调
+            secondary: '#4CAF50', // 绿色作为辅助色
+            dark: '#2D3142',
+            light: '#F8F9FA',
+            accent: '#FFD166', // 暖黄色作为强调色
+          },
+          fontFamily: {
+            inter: ['Inter', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-hover {
+        @apply transition-all duration-300 hover:shadow-lg;
+      }
+      .btn-touch {
+        @apply min-h-[44px] min-w-[44px] flex items-center justify-center;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+    }
+  </style>
+  
+  <style>
+    /* 全局样式 */
+    body {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 0 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      min-height: 100vh;
+      background: linear-gradient(135deg, #FFF8F1 0%, #F5F0E8 50%, #EDE7DD 100%);
+      position: relative;
+    }
+    
+    /* 确保页面始终居中 */
+    html {
+      background: linear-gradient(135deg, #f7f1e8 0%, #f0e6d6 50%, #e8ddc7 100%);
+      min-height: 100vh;
+    }
+    
+    /* 更好的移动端适配 */
+    @media (max-width: 767px) {
+      body {
+        padding: 0 8px;
+        max-width: 100%;
+      }
+    }
+    
+    /* 为更好的居中效果，在大屏幕上添加额外样式 */
+    @media (min-width: 768px) {
+      body {
+        max-width: 450px;
+        margin: 0 auto;
+        border-radius: 0 0 24px 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      body {
+        margin: 20px auto;
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      }
+    }
+    
+    /* 背景肌理效果 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: radial-gradient(circle at 25% 25%, rgba(255, 107, 53, 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 75% 75%, rgba(255, 209, 102, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    /* 动画定义 */
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* 朋友圈风格布局 */
+    .feed-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    /* 底部导航栏 */
+    .bottom-nav {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    
+    /* 半透明胶囊按钮样式 */
+    .pill-button {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+    
+    .pill-button:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    .pill-button.active {
+      background: rgba(255, 107, 53, 0.9);
+      border: 1px solid rgba(255, 107, 53, 0.3);
+      color: white !important;
+      box-shadow: 0 4px 16px rgba(255, 107, 53, 0.3);
+    }
+    
+    .pill-button.active:hover {
+      background: rgba(255, 107, 53, 1);
+      transform: translateY(-1px);
+    }
+    
+    /* 顶部导航浮动效果 */
+    .floating-nav {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    /* 内容卡片优化 */
+    .recipe-card {
+      background: rgba(255, 255, 255, 0.9) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    /* 刷新按钮动画 */
+    #refreshBtn {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    #refreshBtn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(255, 107, 53, 0.2);
+    }
+    
+    #refreshBtn i {
+      transition: transform 0.3s ease;
+    }
+    
+    #refreshBtn:active i {
+      transform: rotate(180deg);
+    }
+    
+    /* AI大厨按钮样式 */
+    .ai-chef-bubble {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      white-space: nowrap;
+    }
+    
+    .ai-chef-bubble:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+    }
+    
+    /* AI大厨浮层样式 */
+    #aiChefSheet {
+      min-height: 50vh;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    /* 浮层内容动画 */
+    .ai-chef-content {
+      transition: all 0.3s ease;
+    }
+    
+    .ai-chef-content.fade-out {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    
+    .ai-chef-content.fade-in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body class="font-inter text-dark relative">
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 floating-nav transition-all duration-300">
+    <div class="container mx-auto py-3 flex items-center justify-between">
+      <!-- Logo -->
+      <div class="flex items-center">
+        <i class="fa fa-cutlery text-primary text-2xl mr-2"></i>
+        <h1 class="text-xl font-bold text-primary">你的美食专题</h1>
+      </div>
+    </div>
+    
+    <!-- 主题Tab栏 - 浮动胶囊按钮样式 -->
+    <div class="w-full overflow-x-auto scrollbar-hide pb-4">
+      <div class="flex space-x-3 min-w-max">
+        <button class="pill-button active px-4 py-2.5 rounded-full font-medium text-sm whitespace-nowrap" data-tab="xiexiu">
+          邪修菜谱
+        </button>
+        <button class="pill-button px-4 py-2.5 rounded-full text-gray-700 font-medium text-sm whitespace-nowrap" data-tab="white-lunch">
+          漂亮白人饭-午餐版
+        </button>
+        <button class="pill-button px-4 py-2.5 rounded-full text-gray-700 font-medium text-sm whitespace-nowrap" data-tab="quick">
+          快手懒人菜
+        </button>
+        <button class="pill-button px-4 py-2.5 rounded-full text-gray-700 font-medium text-sm whitespace-nowrap" data-tab="healthy">
+          健康轻食
+        </button>
+        <!-- 创建按钮 -->
+        <button id="sceneExploreBtn" class="pill-button px-3 py-2.5 rounded-full text-gray-700 font-medium text-sm whitespace-nowrap flex items-center space-x-1">
+          <i class="fa fa-plus"></i>
+          <span>发现</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto py-4 pb-20">
+    <!-- 当前专题介绍 - 移动端简化 -->
+    <div id="channelIntro" class="mb-4 fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold mb-1">邪修菜谱</h2>
+          <p class="text-gray-600 text-sm">突破常规的烹饪方式，意想不到的美味组合</p>
+        </div>
+        <button id="aiChefBtn" class="ai-chef-bubble px-3 py-2 rounded-full text-xs font-medium text-primary border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all">
+          了解AI大厨
+        </button>
+      </div>
+    </div>
+    
+    <!-- 动态刷新按钮 -->
+    <div class="mb-4 flex justify-center">
+      <button id="refreshBtn" class="pill-button px-6 py-3 rounded-full text-gray-700 font-medium text-sm flex items-center space-x-2 hover:scale-105 transition-all">
+        <i class="fa fa-refresh"></i>
+        <span id="refreshBtnText">更多奇怪菜单</span>
+      </button>
+    </div>
+    
+    <!-- 菜谱信息流 - 朋友圈风格 -->
+    <div id="recipesGrid" class="feed-grid mb-6">
+      <!-- 邪修菜谱默认展示的5个菜谱 -->
+      <div class="recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in">
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="李大厨" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">李大厨</h4>
+            <p class="text-xs text-gray-500">美食评论家 · 2小时前</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>这款培根奥利奥虽然听起来很奇怪，但咸甜交织的口感真的很奇妙！深夜追剧时来几个，幸福感爆棚！
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">培根包裹奥利奥配枫糖浆</h3>
+          <p class="text-gray-500 text-sm mb-3">咸甜交织的罪恶快感，犒劳自己这道菜再方便不过了！</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600&h=400&fit=crop&crop=center" alt="培根包裹奥利奥配枫糖浆" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">
+              邪修入门
+            </div>
+          </div>
+          
+          <!-- 食材清单 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="1">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients1" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>奥利奥饼干 1包</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>培根 10片</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>枫糖浆 适量</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>黄油 少许</li>
+            </div>
+          </div>
+          
+          <!-- 烹饪做法 -->
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="1">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe1" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              <p><span class="font-semibold text-gray-800">步骤1：</span>将奥利奥饼干夹在培根中间，用牙签固定。</p>
+              <p><span class="font-semibold text-gray-800">步骤2：</span>平底锅小火加热，放入少许黄油融化。</p>
+              <p><span class="font-semibold text-gray-800">步骤3：</span>放入培根奥利奥，每面煎约2分钟至培根酥脆。</p>
+              <p><span class="font-semibold text-gray-800">步骤4：</span>取出后淋上枫糖浆，趁热享用。</p>
+            </div>
+          </div>
+          
+          <!-- 互动按钮 -->
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in" style="animation-delay: 0.1s">
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="https://images.unsplash.com/photo-1494790108755-2616c6fb1284?w=100&h=100&fit=crop&crop=face" alt="王吃货" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">王吃货</h4>
+            <p class="text-xs text-gray-500">美食博主 · 昨天 18:30</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>作为一个巧克力控和辣椒爱好者，这道菜完全击中我的味蕾！甜中带辣，米饭吸收了两种味道的精华，太绝了！
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">巧克力辣椒炒米饭</h3>
+          <p class="text-gray-500 text-sm mb-3">甜辣交织的米饭，刺激味蕾的绝佳选择！</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop&crop=center" alt="巧克力辣椒炒米饭" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">
+              邪修进阶
+            </div>
+          </div>
+          
+          <!-- 食材清单和烹饪做法省略，结构同上 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="2">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients2" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>冷米饭 2碗</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>黑巧克力 50g</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>红辣椒 2个</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>洋葱 1/4个</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>盐和胡椒 少许</li>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="2">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe2" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              <p><span class="font-semibold text-gray-800">步骤1：</span>巧克力切碎，辣椒和洋葱切丁备用。</p>
+              <p><span class="font-semibold text-gray-800">步骤2：</span>热锅下油，爆香洋葱和辣椒。</p>
+              <p><span class="font-semibold text-gray-800">步骤3：</span>加入冷米饭翻炒均匀。</p>
+              <p><span class="font-semibold text-gray-800">步骤4：</span>关火前加入巧克力碎，快速拌匀至融化。</p>
+              <p><span class="font-semibold text-gray-800">步骤5：</span>加盐和胡椒调味即可。</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 邪修菜谱3 -->
+      <div class="recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in" style="animation-delay: 0.2s">
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="张美食家" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">张美食家</h4>
+            <p class="text-xs text-gray-500">餐厅顾问 · 3天前</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>这道汉堡完美平衡了甜、咸、香三种风味。花生酱的醇厚、培根的香脆和香蕉的清甜，组合在一起意外地和谐，一定要试试！
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">花生酱培根汉堡配香蕉片</h3>
+          <p class="text-gray-500 text-sm mb-3">甜咸结合的完美平衡，一口下去超满足！</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=400&fit=crop&crop=center" alt="花生酱培根汉堡配香蕉片" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">
+              邪修经典
+            </div>
+          </div>
+          
+          <!-- 食材清单和烹饪做法 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="3">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients3" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>汉堡面包 2个</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>牛肉饼 1个</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>培根 4片</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>花生酱 2勺</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>香蕉 1根</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>生菜 2片</li>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="3">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe3" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              <p><span class="font-semibold text-gray-800">步骤1：</span>煎牛肉饼至喜欢的熟度，撒盐和黑胡椒调味。</p>
+              <p><span class="font-semibold text-gray-800">步骤2：</span>培根煎至酥脆备用。</p>
+              <p><span class="font-semibold text-gray-800">步骤3：</span>汉堡面包烤至微焦，一面涂上花生酱。</p>
+              <p><span class="font-semibold text-gray-800">步骤4：</span>依次铺上生菜、牛肉饼、培根和香蕉片。</p>
+              <p><span class="font-semibold text-gray-800">步骤5：</span>盖上另一片面包即可享用。</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 邪修菜谱4 -->
+      <div class="recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in" style="animation-delay: 0.3s">
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face" alt="刘厨艺" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">刘厨艺</h4>
+            <p class="text-xs text-gray-500">特级厨师 · 1周前</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>这道菜挑战了传统红烧肉的做法，但意外地好吃！温热的红烧肉配上冰凉的冰淇淋，甜咸交织，口感丰富，一定要趁热吃才能体会到那种奇妙的反差！
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">冰淇淋红烧肉</h3>
+          <p class="text-gray-500 text-sm mb-3">冷热交替的奇妙口感，甜咸交织的极致体验！</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="https://images.unsplash.com/photo-1580554530778-ca36943938b2?w=600&h=400&fit=crop&crop=center" alt="冰淇淋红烧肉" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+              邪修大师
+            </div>
+          </div>
+          
+          <!-- 食材清单和烹饪做法 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="4">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients4" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>五花肉 500g</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>香草冰淇淋 1盒</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>冰糖 30g</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>酱油 2勺</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>葱姜蒜 适量</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>料酒 1勺</li>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="4">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe4" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              <p><span class="font-semibold text-gray-800">步骤1：</span>五花肉切块，冷水下锅焯水，捞出沥干。</p>
+              <p><span class="font-semibold text-gray-800">步骤2：</span>锅中放少许油，加入冰糖炒至融化呈琥珀色。</p>
+              <p><span class="font-semibold text-gray-800">步骤3：</span>放入五花肉翻炒均匀，加入葱姜蒜、酱油和料酒。</p>
+              <p><span class="font-semibold text-gray-800">步骤4：</span>加适量热水没过肉，大火烧开后转小火慢炖1小时。</p>
+              <p><span class="font-semibold text-gray-800">步骤5：</span>收汁后装盘，顶部放一球冰淇淋，趁热拌匀食用。</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 邪修菜谱5 -->
+      <div class="recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in" style="animation-delay: 0.4s">
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="https://images.unsplash.com/photo-1463453091185-61582044d556?w=100&h=100&fit=crop&crop=face" alt="陈大胆" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">陈大胆</h4>
+            <p class="text-xs text-gray-500">美食冒险家 · 2周前</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>作为一个勇于尝试的美食家，这道菜让我惊喜不已！榴莲的香甜和臭豆腐的独特风味在披萨上完美融合，芝士的奶香又中和了两者的强烈味道，绝对是重口味爱好者的必试之作！
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">榴莲披萨配臭豆腐</h3>
+          <p class="text-gray-500 text-sm mb-3">重口味爱好者的终极选择，挑战你的味蕾极限！</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="https://images.unsplash.com/photo-1574126154517-d1e0d89ef734?w=600&h=400&fit=crop&crop=center" alt="榴莲披萨配臭豆腐" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+              邪修大师
+            </div>
+          </div>
+          
+          <!-- 食材清单和烹饪做法 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="5">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients5" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>披萨饼底 1个</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>榴莲 100g</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>臭豆腐 5块</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>马苏里拉奶酪 100g</li>
+              <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>番茄酱 2勺</li>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="5">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe5" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              <p><span class="font-semibold text-gray-800">步骤1：</span>披萨饼底涂抹番茄酱</p>
+              <p><span class="font-semibold text-gray-800">步骤2：</span>铺上切好的榴莲和臭豆腐</p>
+              <p><span class="font-semibold text-gray-800">步骤3：</span>撒上马苏里拉奶酪</p>
+              <p><span class="font-semibold text-gray-800">步骤4：</span>烤箱200度烤15分钟即可</p>
+            </div>
+          </div>
+          
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 加载更多区域 -->
+    <div class="flex flex-col items-center mb-6">
+      <button id="loadMoreBtn" class="px-6 py-3 bg-accent text-dark rounded-full font-medium text-sm flex items-center justify-center hover:bg-opacity-90 transition-all shadow-sm mb-2">
+        <i class="fa fa-refresh mr-2"></i>
+        <span>再来点邪修！</span>
+      </button>
+      
+      <div id="loadingIndicator" class="flex justify-center items-center hidden">
+        <div class="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+        <span class="ml-3 text-gray-600 text-sm">正在加载更多菜谱...</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 发现Agent页面 -->
+  <div id="discoveryAgent" class="hidden fixed inset-0 bg-gradient-to-br from-orange-50 to-yellow-50 z-40">
+    <!-- Agent页面头部 -->
+    <header class="sticky top-0 z-40 bg-white shadow-sm">
+      <div class="container mx-auto py-3 flex items-center justify-between">
+        <div class="flex items-center">
+          <i class="fa fa-magic text-primary text-2xl mr-2"></i>
+          <h1 class="text-xl font-bold text-primary">发现专题</h1>
+        </div>
+        <button id="closeDiscovery" class="btn-touch p-2 text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-lg"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- 进度指示器 -->
+    <div id="progressIndicator" class="hidden bg-white/90 backdrop-blur-sm border-b border-gray-100 px-4 py-3">
+      <div class="container mx-auto max-w-md">
+        <div class="flex items-center justify-between text-xs text-gray-500 mb-2">
+          <span>专题定制进度</span>
+          <span id="progressText">1/3</span>
+        </div>
+        <div class="flex space-x-2">
+          <div id="step1" class="flex-1 h-1 bg-primary rounded-full transition-all duration-300"></div>
+          <div id="step2" class="flex-1 h-1 bg-gray-200 rounded-full transition-all duration-300"></div>
+          <div id="step3" class="flex-1 h-1 bg-gray-200 rounded-full transition-all duration-300"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agent对话区域 -->
+    <div class="container mx-auto py-6 pb-32 h-full overflow-y-auto">
+      <!-- Agent介绍卡片 -->
+      <div id="agentIntro" class="bg-white rounded-2xl p-6 mb-6 shadow-sm">
+        <div class="flex items-center mb-4">
+          <div class="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mr-4">
+            <i class="fa fa-magic text-white text-lg"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-gray-800">AI美食专题助手</h2>
+            <p class="text-sm text-gray-500">为你量身定制专属美食专题</p>
+          </div>
+        </div>
+        <p class="text-gray-600 text-sm leading-relaxed">
+          你好！我是你的专属美食助手 🍳<br>
+          通过三个简单问题，我将了解你的饮食偏好，为你创建个性化的美食专题。让我们开始吧！
+        </p>
+      </div>
+
+      <!-- 对话区域 -->
+      <div id="conversationArea" class="space-y-6">
+        <!-- 动态内容将在这里显示 -->
+      </div>
+
+      <!-- 永久输入区域 -->
+      <div id="permanentInput" class="fixed bottom-20 left-0 right-0 max-w-420px mx-auto px-4 z-10">
+        <div class="bg-white rounded-2xl p-4 shadow-lg border border-gray-200">
+          <div class="flex items-center space-x-3">
+            <input type="text" id="naturalInput" placeholder="或者直接告诉我你的想法..." 
+                   class="flex-1 px-4 py-3 border border-gray-200 rounded-full focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary text-sm bg-gray-50">
+            <button id="sendNaturalInput" class="btn-touch w-12 h-12 bg-primary text-white rounded-full hover:bg-primary/90 transition-all shadow-md">
+              <i class="fa fa-paper-plane text-sm"></i>
+            </button>
+          </div>
+          <p class="text-xs text-gray-400 mt-2 px-2">💬 随时用自然语言描述你的饮食需求</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 - 移动端常见设计 -->
+  <nav class="bottom-nav fixed bottom-0 left-0 right-0 max-w-420px mx-auto bg-white bg-opacity-90 border-t border-gray-200 z-50">
+    <div class="flex justify-center items-center h-16 space-x-24">
+      <a href="#" id="homeTab" class="flex flex-col items-center justify-center text-primary">
+        <i class="fa fa-home text-lg"></i>
+        <span class="text-xs mt-1">首页</span>
+      </a>
+      <a href="#" id="discoveryTab" class="flex flex-col items-center justify-center text-gray-500 hover:text-primary transition-colors">
+        <i class="fa fa-magic text-lg"></i>
+        <span class="text-xs mt-1">发现专题</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- 场景探索模态框 - 移动端优化 -->
+  <div id="sceneModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+    <div class="bg-white rounded-2xl w-[90%] max-h-[85vh] overflow-y-auto transform transition-transform duration-300 scale-95">
+      <div class="p-5 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
+        <h2 class="text-xl font-bold">场景探索</h2>
+        <button id="closeModal" class="btn-touch p-2 text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+      
+      <div class="p-5">
+        <p class="text-gray-600 mb-5 text-sm">根据您的场景和需求，探索个性化的美食专题。告诉我们您的情况，我们将为您推荐最适合的菜谱集合。</p>
+        
+        <div class="space-y-5">
+          <div class="bg-gray-50 p-4 rounded-xl">
+            <h3 class="font-semibold text-base mb-3">您现在的场景是？</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <button class="scene-btn p-3 border border-gray-200 rounded-lg text-left hover:border-primary hover:bg-primary/5 transition-all">
+                <i class="fa fa-clock-o text-primary mb-1"></i>
+                <p class="font-medium text-sm">时间紧张，需要快手菜</p>
+              </button>
+              <button class="scene-btn p-3 border border-gray-200 rounded-lg text-left hover:border-primary hover:bg-primary/5 transition-all">
+                <i class="fa fa-users text-primary mb-1"></i>
+                <p class="font-medium text-sm">多人聚餐，需要硬菜</p>
+              </button>
+              <button class="scene-btn p-3 border border-gray-200 rounded-lg text-left hover:border-primary hover:bg-primary/5 transition-all">
+                <i class="fa fa-birthday-cake text-primary mb-1"></i>
+                <p class="font-medium text-sm">特殊节日，需要创意菜</p>
+              </button>
+              <button class="scene-btn p-3 border border-gray-200 rounded-lg text-left hover:border-primary hover:bg-primary/5 transition-all">
+                <i class="fa fa-leaf text-primary mb-1"></i>
+                <p class="font-medium text-sm">健康饮食，需要轻食</p>
+              </button>
+            </div>
+          </div>
+          
+          <div class="bg-gray-50 p-4 rounded-xl">
+            <h3 class="font-semibold text-base mb-3">您有什么饮食偏好？</h3>
+            <div class="flex flex-wrap gap-2">
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                无辣不欢
+              </button>
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                清淡口味
+              </button>
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                素食主义
+              </button>
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                肉食爱好者
+              </button>
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                低糖低脂
+              </button>
+              <button class="preference-btn px-3 py-2 bg-white border border-gray-200 rounded-full text-xs hover:border-primary hover:text-primary transition-all">
+                酸甜口味
+              </button>
+            </div>
+          </div>
+          
+          <div class="bg-gray-50 p-4 rounded-xl">
+            <h3 class="font-semibold text-base mb-3">您想尝试什么特别的？</h3>
+            <textarea class="w-full p-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all text-sm" rows="3" placeholder="例如：想尝试融合菜系，或者用某种特定食材做菜..."></textarea>
+          </div>
+          
+          <button id="generateChannelBtn" class="w-full py-3 bg-primary text-white rounded-xl font-medium text-base hover:bg-primary/90 transition-all shadow-md hover:shadow-lg flex items-center justify-center">
+            <i class="fa fa-magic mr-2"></i>
+            生成我的专属美食专题
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI大厨底部浮层 -->
+  <div id="aiChefModal" class="fixed inset-0 bg-black bg-opacity-30 z-50 hidden">
+    <div id="aiChefSheet" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white rounded-t-3xl transform translate-y-full transition-all duration-500 ease-out">
+      <div class="p-6">
+        <!-- 拖拽指示器 -->
+        <div class="w-12 h-1 bg-gray-300 rounded-full mx-auto mb-6"></div>
+        
+        <!-- 通用标题部分 -->
+        <div class="text-center mb-6">
+          <h3 class="text-xl font-bold text-dark mb-2">AI大厨为你良心制作</h3>
+          <p class="text-gray-600 text-sm">每个专题都由AI大厨来为你搜寻菜单</p>
+        </div>
+        
+        <!-- 核心交互区 -->
+        <div class="space-y-4">
+          <!-- AI技能描述区 -->
+          <div class="bg-gradient-to-r from-orange-50 to-yellow-50 rounded-xl p-4 border-l-4 border-primary">
+            <h4 id="aiChefName" class="font-semibold text-dark mb-2">邪修料理大师</h4>
+            <p id="aiChefDescription" class="text-gray-700 text-sm leading-relaxed mb-3">
+              热爱用奇怪菜谱装点生活，擅长食材混搭，用最趁手的厨具（比如电饭煲、烤箱）复刻复杂菜品。
+            </p>
+            <!-- 文字链接触发器 -->
+            <div class="text-right">
+              <button id="editTriggerBtn" class="text-primary text-sm underline hover:text-primary/80 transition-colors">
+                我觉得不对！
+              </button>
+            </div>
+          </div>
+          
+          <!-- 可展开的输入框 -->
+          <div id="expandableInput" class="overflow-hidden transition-all duration-300 ease-out" style="max-height: 0;">
+            <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+              <textarea 
+                id="chefModifyInput" 
+                class="w-full p-3 border border-gray-200 rounded-lg resize-none focus:ring-2 focus:ring-primary focus:border-transparent bg-white"
+                rows="3"
+                placeholder="请告诉我你的新想法，比如"多来点空气炸锅菜谱"或"不要香菜"..."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 底部操作按钮 -->
+        <div class="mt-6 pt-4 border-t border-gray-100">
+          <button id="updateSettingBtn" class="w-full px-4 py-3 bg-gray-300 text-gray-500 rounded-lg font-medium transition-all cursor-not-allowed" disabled>
+            更新设定
+          </button>
+        </div>
+        
+        <!-- 关闭按钮 -->
+        <button id="closeAiChefModal" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-full transition-all">
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // 菜谱数据 - 每个专题包含默认展示的菜谱和可供更新的菜谱
+    const recipesData = {
+      // 邪修菜谱
+      xiexiu: {
+        default: [1, 2, 3, 4, 5],
+        more: [6, 7, 8, 9, 10],
+        refresh: [11, 12, 13, 14, 15], // 用于动态刷新的菜谱池
+        all: {
+          1: {
+            id: 1,
+            title: "培根包裹奥利奥配枫糖浆",
+            description: "咸甜交织的罪恶快感，犒劳自己这道菜再方便不过了！",
+            image: "https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修入门",
+            critic: {
+              name: "李大厨",
+              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+              title: "美食评论家",
+              time: "2小时前",
+              reason: "这款培根奥利奥虽然听起来很奇怪，但咸甜交织的口感真的很奇妙！深夜追剧时来几个，幸福感爆棚！"
+            },
+            ingredients: [
+              "奥利奥饼干 1包",
+              "培根 10片",
+              "枫糖浆 适量",
+              "黄油 少许"
+            ],
+            steps: [
+              "步骤1：将奥利奥饼干夹在培根中间，用牙签固定。",
+              "步骤2：平底锅小火加热，放入少许黄油融化。",
+              "步骤3：放入培根奥利奥，每面煎约2分钟至培根酥脆。",
+              "步骤4：取出后淋上枫糖浆，趁热享用。"
+            ]
+          },
+          2: {
+            id: 2,
+            title: "巧克力辣椒炒米饭",
+            description: "甜辣交织的米饭，刺激味蕾的绝佳选择！",
+            image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修进阶",
+            critic: {
+              name: "王吃货",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616c6fb1284?w=100&h=100&fit=crop&crop=face",
+              title: "美食博主",
+              time: "昨天 18:30",
+              reason: "作为一个巧克力控和辣椒爱好者，这道菜完全击中我的味蕾！甜中带辣，米饭吸收了两种味道的精华，太绝了！"
+            },
+            ingredients: [
+              "冷米饭 2碗",
+              "黑巧克力 50g",
+              "红辣椒 2个",
+              "洋葱 1/4个",
+              "盐和胡椒 少许"
+            ],
+            steps: [
+              "步骤1：巧克力切碎，辣椒和洋葱切丁备用。",
+              "步骤2：热锅下油，爆香洋葱和辣椒。",
+              "步骤3：加入冷米饭翻炒均匀。",
+              "步骤4：关火前加入巧克力碎，快速拌匀至融化。",
+              "步骤5：加盐和胡椒调味即可。"
+            ]
+          },
+          3: {
+            id: 3,
+            title: "花生酱培根汉堡配香蕉片",
+            description: "甜咸结合的完美平衡，一口下去超满足！",
+            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修经典",
+            critic: {
+              name: "张美食家",
+              avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+              title: "餐厅顾问",
+              time: "3天前",
+              reason: "这道汉堡完美平衡了甜、咸、香三种风味。花生酱的醇厚、培根的香脆和香蕉的清甜，组合在一起意外地和谐，一定要试试！"
+            },
+            ingredients: [
+              "汉堡面包 2个",
+              "牛肉饼 1个",
+              "培根 4片",
+              "花生酱 2勺",
+              "香蕉 1根",
+              "生菜 2片"
+            ],
+            steps: [
+              "步骤1：煎牛肉饼至喜欢的熟度，撒盐和黑胡椒调味。",
+              "步骤2：培根煎至酥脆备用。",
+              "步骤3：汉堡面包烤至微焦，一面涂上花生酱。",
+              "步骤4：依次铺上生菜、牛肉饼、培根和香蕉片。",
+              "步骤5：盖上另一片面包即可享用。"
+            ]
+          },
+          4: {
+            id: 4,
+            title: "冰淇淋红烧肉",
+            description: "冷热交替的奇妙口感，甜咸交织的极致体验！",
+            image: "https://images.unsplash.com/photo-1580554530778-ca36943938b2?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修大师",
+            critic: {
+              name: "刘厨艺",
+              avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
+              title: "特级厨师",
+              time: "1周前",
+              reason: "这道菜挑战了传统红烧肉的做法，但意外地好吃！温热的红烧肉配上冰凉的冰淇淋，甜咸交织，口感丰富，一定要趁热吃才能体会到那种奇妙的反差！"
+            },
+            ingredients: [
+              "五花肉 500g",
+              "香草冰淇淋 1盒",
+              "冰糖 30g",
+              "酱油 2勺",
+              "葱姜蒜 适量",
+              "料酒 1勺"
+            ],
+            steps: [
+              "步骤1：五花肉切块，冷水下锅焯水，捞出沥干。",
+              "步骤2：锅中放少许油，加入冰糖炒至融化呈琥珀色。",
+              "步骤3：放入五花肉翻炒均匀，加入葱姜蒜、酱油和料酒。",
+              "步骤4：加适量热水没过肉，大火烧开后转小火慢炖1小时。",
+              "步骤5：收汁后装盘，顶部放一球冰淇淋，趁热拌匀食用。"
+            ]
+          },
+          5: {
+            id: 5,
+            title: "榴莲披萨配臭豆腐",
+            description: "重口味爱好者的终极选择，挑战你的味蕾极限！",
+            image: "https://images.unsplash.com/photo-1574126154517-d1e0d89ef734?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修大师",
+            critic: {
+              name: "陈大胆",
+              avatar: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=100&h=100&fit=crop&crop=face",
+              title: "美食冒险家",
+              time: "2周前",
+              reason: "作为一个勇于尝试的美食家，这道菜让我惊喜不已！榴莲的香甜和臭豆腐的独特风味在披萨上完美融合，芝士的奶香又中和了两者的强烈味道，绝对是重口味爱好者的必试之作！"
+            },
+            ingredients: [
+              "披萨饼底 1个",
+              "榴莲 100g",
+              "臭豆腐 5块",
+              "马苏里拉奶酪 100g",
+              "番茄酱 2勺"
+            ],
+            steps: [
+              "步骤1：披萨饼底涂抹番茄酱",
+              "步骤2：铺上切好的榴莲和臭豆腐",
+              "步骤3：撒上马苏里拉奶酪",
+              "步骤4：烤箱200度烤15分钟即可"
+            ]
+          },
+          // 邪修菜谱额外5个
+          6: {
+            id: 6,
+            title: "芒果芥末三文鱼",
+            description: "甜辣清新，口感层次丰富的创意料理",
+            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修进阶",
+            critic: {
+              name: "赵师傅",
+              avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face",
+              title: "日料主厨",
+              time: "4天前",
+              reason: "芒果的甜与芥末的辣在三文鱼的鲜美中完美融合，每一口都是惊喜。作为日料厨师，我从未想过这种组合会如此美妙！"
+            },
+            ingredients: [
+              "新鲜三文鱼 200g",
+              "芒果 1个",
+              "芥末酱 1勺",
+              "酱油 1勺",
+              "柠檬汁 少许"
+            ],
+            steps: [
+              "步骤1：三文鱼切薄片",
+              "步骤2：芒果切丁",
+              "步骤3：将芥末酱与酱油混合",
+              "步骤4：三文鱼片上放芒果丁，淋上酱汁和柠檬汁即可"
+            ]
+          },
+          7: {
+            id: 7,
+            title: "棉花糖炒青菜",
+            description: "甜脆结合，颠覆你对青菜的认知",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修入门",
+            critic: {
+              name: "孙大厨",
+              avatar: "https://images.unsplash.com/photo-1553177059-6b8c93e5f37f?w=100&h=100&fit=crop&crop=face",
+              title: "创意厨师",
+              time: "5天前",
+              reason: "这道菜是我无意中发明的，棉花糖的甜与青菜的清爽形成奇妙对比，孩子们特别喜欢，是让孩子爱上蔬菜的好方法！"
+            },
+            ingredients: [
+              "青菜 300g",
+              "棉花糖 100g",
+              "蒜末 适量",
+              "盐 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：青菜洗净切段",
+              "步骤2：热锅下油，爆香蒜末",
+              "步骤3：加入青菜快速翻炒至半熟",
+              "步骤4：加入棉花糖翻炒至融化裹在青菜上",
+              "步骤5：加盐调味即可"
+            ]
+          },
+          8: {
+            id: 8,
+            title: "可乐鸡翅配话梅",
+            description: "酸甜可口，话梅的清香让鸡翅更有层次",
+            image: "https://images.unsplash.com/photo-1598514983745-31490cb22d43?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修经典",
+            critic: {
+              name: "周美食",
+              avatar: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=100&h=100&fit=crop&crop=face",
+              title: "家常菜达人",
+              time: "1周前",
+              reason: "在传统可乐鸡翅的基础上加入话梅，不仅增加了酸甜度，还带来了独特的果香，让这道家常菜瞬间升级，每次做都被抢光！"
+            },
+            ingredients: [
+              "鸡翅中 500g",
+              "可乐 1罐",
+              "话梅 10颗",
+              "姜片 适量",
+              "酱油 1勺"
+            ],
+            steps: [
+              "步骤1：鸡翅焯水，捞出沥干",
+              "步骤2：热锅下油，爆香姜片",
+              "步骤3：放入鸡翅煎至两面金黄",
+              "步骤4：加入可乐、话梅和酱油",
+              "步骤5：小火煮至汤汁浓稠即可"
+            ]
+          },
+          9: {
+            id: 9,
+            title: "薯片烤鸡",
+            description: "外酥里嫩，薯片的香脆让烤鸡更美味",
+            image: "https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修进阶",
+            critic: {
+              name: "吴厨师",
+              avatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&h=100&fit=crop&crop=face",
+              title: "西餐厨师",
+              time: "2周前",
+              reason: "这道菜是我为派对发明的，薯片碎代替面包糠，让烤鸡外皮更加香脆，而且带有独特的风味，每次派对都成为焦点！"
+            },
+            ingredients: [
+              "鸡腿 4个",
+              "薯片 1包",
+              "鸡蛋 2个",
+              "盐和黑胡椒 适量",
+              "橄榄油 少许"
+            ],
+            steps: [
+              "步骤1：薯片压碎成粉末",
+              "步骤2：鸡蛋打散",
+              "步骤3：鸡腿用盐和黑胡椒腌制15分钟",
+              "步骤4：鸡腿先蘸鸡蛋液，再裹上薯片碎",
+              "步骤5：烤箱180度烤30分钟即可"
+            ]
+          },
+          10: {
+            id: 10,
+            title: "巧克力炒青菜",
+            description: "甜中带咸，巧克力的醇厚让青菜更有风味",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修大师",
+            critic: {
+              name: "郑大胆",
+              avatar: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=100&h=100&fit=crop&crop=face",
+              title: "美食实验家",
+              time: "3周前",
+              reason: "这是我最具争议的作品！黑巧克力的微苦与青菜的清爽形成独特对比，撒上少许盐更是点睛之笔，敢于尝试的人才懂其中美味！"
+            },
+            ingredients: [
+              "青菜 300g",
+              "黑巧克力 50g",
+              "蒜末 适量",
+              "盐 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：青菜洗净切段",
+              "步骤2：黑巧克力切碎",
+              "步骤3：热锅下油，爆香蒜末",
+              "步骤4：加入青菜快速翻炒至半熟",
+              "步骤5：加入巧克力碎翻炒至融化，加盐调味即可"
+            ]
+          },
+          // 用于动态刷新的菜谱数据
+          11: {
+            id: 11,
+            title: "榴莲披萨配香菜",
+            description: "终极邪修组合，榴莲和香菜的双重暴击！",
+            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修宗师",
+            critic: {
+              name: "勇敢的小美",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face",
+              title: "重口味爱好者",
+              time: "1小时前",
+              reason: "作为一个榴莲控和香菜党，这道菜简直是我的天堂！榴莲的浓郁和香菜的清香意外地和谐，每一口都是挑战与享受并存！"
+            },
+            ingredients: [
+              "披萨饼底 1张",
+              "榴莲肉 150g",
+              "香菜 50g",
+              "马苏里拉奶酪 100g",
+              "番茄酱 适量"
+            ],
+            steps: [
+              "步骤1：榴莲去核，压成泥状",
+              "步骤2：香菜洗净切碎",
+              "步骤3：披萨饼底刷上番茄酱",
+              "步骤4：铺上榴莲泥和香菜碎",
+              "步骤5：撒上奶酪，烤箱200度烤15分钟"
+            ]
+          },
+          12: {
+            id: 12,
+            title: "可乐炖鸡翅配爆米花",
+            description: "甜腻配脆嫩，快乐肥宅的终极美食！",
+            image: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修入门",
+            critic: {
+              name: "肥宅快乐水",
+              avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+              title: "快乐生活家",
+              time: "30分钟前",
+              reason: "这道菜完美诠释了什么叫快乐！可乐的甜腻渗透进鸡翅，配上爆米花的脆嫩，边吃边看剧的幸福感爆棚！"
+            },
+            ingredients: [
+              "鸡翅 8个",
+              "可乐 500ml",
+              "爆米花 100g",
+              "生抽 2勺",
+              "料酒 1勺",
+              "葱姜 适量"
+            ],
+            steps: [
+              "步骤1：鸡翅洗净，划刀便于入味",
+              "步骤2：热锅下油，煎至鸡翅两面金黄",
+              "步骤3：倒入可乐，加生抽和料酒",
+              "步骤4：小火炖煮20分钟至汤汁浓稠",
+              "步骤5：起锅前撒上爆米花即可"
+            ]
+          },
+          13: {
+            id: 13,
+            title: "芥末冰淇淋配咸菜",
+            description: "冰火两重天，刺激你的每一根神经！",
+            image: "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修大师",
+            critic: {
+              name: "挑战极限",
+              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+              title: "味觉冒险家",
+              time: "2小时前",
+              reason: "这绝对是我吃过最刺激的甜品！芥末的辛辣和冰淇淋的甜腻形成强烈对比，配上咸菜的酸爽，整个味蕾都在尖叫！"
+            },
+            ingredients: [
+              "香草冰淇淋 200g",
+              "日式芥末 10g",
+              "腌萝卜 50g",
+              "薄荷叶 适量"
+            ],
+            steps: [
+              "步骤1：冰淇淋稍微软化",
+              "步骤2：芥末调成芥末酱",
+              "步骤3：咸菜切成小块",
+              "步骤4：将芥末酱拌入冰淇淋",
+              "步骤5：装盘后点缀咸菜和薄荷叶"
+            ]
+          },
+          14: {
+            id: 14,
+            title: "豆腐脑配辣条",
+            description: "南北豆腐脑的终极统一方案！",
+            image: "https://images.unsplash.com/photo-1555507036-ab794f1eed39?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修进阶",
+            critic: {
+              name: "和事佬",
+              avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+              title: "美食和谐使者",
+              time: "4小时前",
+              reason: "终于找到了解决豆腐脑甜咸之争的方法！辣条的麻辣刚好平衡了甜与咸，创造出全新的味觉体验，南北方人都服气！"
+            },
+            ingredients: [
+              "嫩豆腐 300g",
+              "辣条 50g",
+              "葡萄糖 1勺",
+              "生抽 1勺",
+              "香油 几滴",
+              "榨菜丝 20g"
+            ],
+            steps: [
+              "步骤1：豆腐切块，水煮5分钟",
+              "步骤2：辣条掰成小段",
+              "步骤3：调制甜咸混合酱汁",
+              "步骤4：豆腐盛碗，淋上酱汁",
+              "步骤5：撒上辣条段和榨菜丝"
+            ]
+          },
+          15: {
+            id: 15,
+            title: "泡面汉堡配珍珠",
+            description: "中西结合新高度，Q弹与酥脆的完美碰撞！",
+            image: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "邪修宗师",
+            critic: {
+              name: "创意无限",
+              avatar: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=100&h=100&fit=crop&crop=face",
+              title: "脑洞美食家",
+              time: "1天前",
+              reason: "这道菜完全颠覆了我对食物的认知！用泡面做汉堡胚，加上Q弹的珍珠，每一口都是惊喜。虽然邪修，但意外地好吃！"
+            },
+            ingredients: [
+              "方便面 2包",
+              "煮好的珍珠 100g",
+              "生菜 几片",
+              "午餐肉 2片",
+              "芝士片 2片",
+              "鸡蛋 1个"
+            ],
+            steps: [
+              "步骤1：泡面用少量水煮至半熟，压成饼状煎至金黄",
+              "步骤2：午餐肉煎至两面焦糖色",
+              "步骤3：鸡蛋煎成单面煎蛋",
+              "步骤4：泡面饼当汉堡胚，依次叠放生菜、午餐肉、煎蛋、芝士",
+              "步骤5：最后撒上珍珠，另一片泡面饼封顶"
+            ]
+          }
+        }
+      },
+      
+      // 漂亮白人饭-午餐版
+      "white-lunch": {
+        default: [101, 102, 103, 104, 105],
+        more: [106, 107, 108, 109, 110],
+        refresh: [111, 112, 113, 114, 115], // 用于动态刷新的菜谱池
+        all: {
+          101: {
+            id: 101,
+            title: "牛油果吐司配水波蛋",
+            description: "健康又美味的快手午餐，颜值与口感并存！",
+            image: "https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=600&h=400&fit=crop&crop=center",
+            difficulty: "入门级",
+            critic: {
+              name: "Emma",
+              avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+              title: "健康饮食博主",
+              time: "3天前",
+              reason: "这是我每周必吃的午餐，简单又营养。牛油果的绵密和水波蛋的流心搭配得恰到好处，全麦吐司提供足够的饱腹感，非常适合工作日的午餐。"
+            },
+            ingredients: [
+              "全麦吐司 2片",
+              "牛油果 1个",
+              "鸡蛋 2个",
+              "盐和黑胡椒 少许",
+              "红辣椒碎 适量"
+            ],
+            steps: [
+              "步骤1：吐司烤至金黄",
+              "步骤2：牛油果切片铺在吐司上",
+              "步骤3：水波蛋煮至半熟",
+              "步骤4：将水波蛋放在牛油果上，撒上调料即可"
+            ]
+          },
+          102: {
+            id: 102,
+            title: "藜麦蔬菜沙拉碗",
+            description: "高蛋白低卡路里，健身人士的理想午餐",
+            image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Mike",
+              avatar: "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=100&h=100&fit=crop&crop=face",
+              title: "健身教练",
+              time: "2天前",
+              reason: "作为健身教练，我强烈推荐这道沙拉碗。藜麦提供优质蛋白质，多种蔬菜提供丰富维生素，搭配柠檬汁调味，健康又美味，午餐吃这个下午能量满满！"
+            },
+            ingredients: [
+              "藜麦 100g",
+              "小番茄 10个",
+              "黄瓜 1根",
+              "菠菜 一把",
+              "牛油果 1个",
+              "柠檬汁 适量",
+              "橄榄油 1勺"
+            ],
+            steps: [
+              "步骤1：藜麦洗净煮熟，放凉备用",
+              "步骤2：小番茄对半切，黄瓜切丁，牛油果切片",
+              "步骤3：将所有食材放入碗中",
+              "步骤4：加入柠檬汁、橄榄油、盐和黑胡椒调味",
+              "步骤5：轻轻拌匀即可食用"
+            ]
+          },
+          103: {
+            id: 103,
+            title: "烟熏三文鱼三明治",
+            description: "咸香可口，营养均衡的快手午餐",
+            image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Sarah",
+              avatar: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop&crop=face",
+              title: "上班族",
+              time: "昨天",
+              reason: "这是我工作日最常吃的午餐，准备时间不到5分钟，却非常美味。烟熏三文鱼的咸香与奶油芝士的醇厚完美结合，再加上新鲜蔬菜，营养又满足。"
+            },
+            ingredients: [
+              "全麦面包 2片",
+              "烟熏三文鱼 100g",
+              "奶油芝士 2勺",
+              "生菜 2片",
+              "黄瓜 3片",
+              "柠檬 1/4个"
+            ],
+            steps: [
+              "步骤1：面包烤至金黄",
+              "步骤2：一面涂上奶油芝士",
+              "步骤3：铺上生菜、黄瓜片和烟熏三文鱼",
+              "步骤4：挤上少许柠檬汁",
+              "步骤5：盖上另一片面包即可"
+            ]
+          },
+          104: {
+            id: 104,
+            title: "烤鸡胸肉配烤蔬菜",
+            description: "低脂高蛋白，减肥期间的理想选择",
+            image: "https://images.unsplash.com/photo-1606728035253-49e8a23146de?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "Lisa",
+              avatar: "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=100&h=100&fit=crop&crop=face",
+              title: "营养师",
+              time: "4天前",
+              reason: "这道菜完美体现了健康饮食的理念，鸡胸肉提供优质蛋白质，多种烤蔬菜提供丰富纤维和维生素，简单的调味就能带出食材本身的美味，是我给减肥客户的首选食谱。"
+            },
+            ingredients: [
+              "鸡胸肉 1块",
+              "西兰花 1小朵",
+              "胡萝卜 1根",
+              "彩椒 1个",
+              "橄榄油 2勺",
+              "迷迭香 少许",
+              "盐和黑胡椒 适量"
+            ],
+            steps: [
+              "步骤1：鸡胸肉用盐、黑胡椒和1勺橄榄油腌制15分钟",
+              "步骤2：蔬菜切块，用剩余橄榄油、盐和黑胡椒拌匀",
+              "步骤3：烤箱预热200度",
+              "步骤4：将鸡胸肉和蔬菜放入烤盘，撒上迷迭香",
+              "步骤5：烤20-25分钟即可"
+            ]
+          },
+          105: {
+            id: 105,
+            title: "希腊酸奶水果碗",
+            description: "酸甜可口，富含益生菌的健康午餐",
+            image: "https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "John",
+              avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face",
+              title: "健康生活博主",
+              time: "1周前",
+              reason: "这款水果碗不仅美味，而且非常健康。希腊酸奶富含蛋白质和益生菌，各种水果提供丰富维生素，坚果增加健康脂肪和口感，是夏日午餐的完美选择，清爽又满足。"
+            },
+            ingredients: [
+              "希腊酸奶 1杯",
+              "蓝莓 50g",
+              "草莓 4个",
+              "香蕉 1根",
+              "燕麦片 2勺",
+              "核桃 少许",
+              "蜂蜜 1勺"
+            ],
+            steps: [
+              "步骤1：将希腊酸奶倒入碗中",
+              "步骤2：草莓切半，香蕉切片",
+              "步骤3：将水果均匀摆放在酸奶上",
+              "步骤4：撒上燕麦片和核桃",
+              "步骤5：淋上蜂蜜即可"
+            ]
+          },
+          // 漂亮白人饭额外5个
+          106: {
+            id: 106,
+            title: "地中海风情藜麦碗",
+            description: "浓郁地中海风味，健康又美味",
+            image: "https://images.unsplash.com/photo-1515543237350-b3eea1ec8082?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "Anna",
+              avatar: "https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?w=100&h=100&fit=crop&crop=face",
+              title: "美食博主",
+              time: "5天前",
+              reason: "这道藜麦碗充满了地中海的阳光味道，新鲜的蔬菜搭配橄榄和羊奶酪，再加上自制柠檬汁，清爽可口，营养均衡，是我夏日最爱的午餐之一。"
+            },
+            ingredients: [
+              "藜麦 100g",
+              "黄瓜 1/2根",
+              "小番茄 10个",
+              "红洋葱 1/4个",
+              "希腊黑橄榄 6颗",
+              "羊奶酪 30g",
+              "橄榄油、柠檬汁、 oregano 适量"
+            ],
+            steps: [
+              "步骤1：藜麦煮熟放凉",
+              "步骤2：所有蔬菜切丁",
+              "步骤3：混合藜麦和蔬菜",
+              "步骤4：加入切碎的羊奶酪和橄榄",
+              "步骤5：用橄榄油、柠檬汁、盐和oregano调味"
+            ]
+          },
+          107: {
+            id: 107,
+            title: "开放式番茄罗勒三明治",
+            description: "简单清新，意大利风味的快手午餐",
+            image: "https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=600&h=400&fit=crop&crop=center",
+            difficulty: "入门级",
+            critic: {
+              name: "Marco",
+              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+              title: "意大利厨师",
+              time: "3天前",
+              reason: "这道开放式三明治完美体现了意大利料理的精髓——简单的食材，出色的味道。新鲜的番茄搭配罗勒和马苏里拉奶酪，烤至奶酪融化，香气四溢，是我家乡的经典午餐。"
+            },
+            ingredients: [
+              "法棍 1段",
+              "番茄 1个",
+              "马苏里拉奶酪 100g",
+              "新鲜罗勒叶 几片",
+              "橄榄油 1勺",
+              "盐和黑胡椒 适量"
+            ],
+            steps: [
+              "步骤1：法棍切片，烤至微焦",
+              "步骤2：番茄切片",
+              "步骤3：面包上依次铺上番茄片和奶酪",
+              "步骤4：烤箱180度烤5分钟至奶酪融化",
+              "步骤5：撒上罗勒叶，淋上橄榄油，加盐和胡椒调味"
+            ]
+          },
+          108: {
+            id: 108,
+            title: "烤蔬菜鹰嘴豆沙拉",
+            description: "高纤维高蛋白，纯素者的理想选择",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "Emma",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616c6fb1284?w=100&h=100&fit=crop&crop=face",
+              title: "素食主义者",
+              time: "1周前",
+              reason: "作为素食者，我经常做这道沙拉当午餐。鹰嘴豆提供丰富的植物蛋白，烤蔬菜增加了甜味和口感，再配上特制的芝麻酱，营养全面，饱腹感强，下午工作也不会饿。"
+            },
+            ingredients: [
+              "鹰嘴豆 1罐",
+              "茄子 1/2个",
+              "西葫芦 1/2个",
+              "红椒 1个",
+              "红洋葱 1/4个",
+              "芝麻酱 2勺",
+              "柠檬汁 1勺",
+              "橄榄油 2勺"
+            ],
+            steps: [
+              "步骤1：蔬菜切块，用橄榄油、盐和胡椒拌匀",
+              "步骤2：200度烤20分钟至蔬菜软熟",
+              "步骤3：鹰嘴豆沥干水分",
+              "步骤4：芝麻酱、柠檬汁、水混合成酱汁",
+              "步骤5：混合所有食材，淋上酱汁即可"
+            ]
+          },
+          109: {
+            id: 109,
+            title: "鲜虾牛油果沙拉",
+            description: "高蛋白低脂肪，健康与美味并存",
+            image: "https://images.unsplash.com/photo-1546793665-c74683f339c1?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "David",
+              avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+              title: "海鲜厨师",
+              time: "2周前",
+              reason: "这道沙拉是我为注重健康的顾客设计的，鲜虾提供优质蛋白质，牛油果提供健康脂肪，混合 greens 和特制柠檬酱汁，清爽不腻，是夏季午餐的绝佳选择。"
+            },
+            ingredients: [
+              "鲜虾 200g",
+              "牛油果 1个",
+              "混合生菜 100g",
+              "樱桃番茄 10个",
+              "柠檬 1个",
+              "橄榄油 2勺",
+              "黑胡椒 适量"
+            ],
+            steps: [
+              "步骤1：鲜虾煮熟，去壳备用",
+              "步骤2：牛油果切块，番茄对半切",
+              "步骤3：混合生菜、牛油果、番茄和虾",
+              "步骤4：柠檬汁、橄榄油、盐和胡椒混合成酱汁",
+              "步骤5：淋上酱汁轻轻拌匀即可"
+            ]
+          },
+          110: {
+            id: 110,
+            title: "蓝莓燕麦能量碗",
+            description: "富含膳食纤维，提供持久能量",
+            image: "https://images.unsplash.com/photo-1563379091339-03246963d735?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Sophia",
+              avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
+              title: "运动营养师",
+              time: "4天前",
+              reason: "这款能量碗非常适合需要长时间专注工作或运动的人。燕麦提供复合碳水化合物，缓慢释放能量，蓝莓富含抗氧化剂，坚果提供健康脂肪，让你整个下午都精力充沛。"
+            },
+            ingredients: [
+              "燕麦片 50g",
+              "牛奶 200ml",
+              "蓝莓 50g",
+              "香蕉 1根",
+              "杏仁 10颗",
+              "奇亚籽 1勺",
+              "蜂蜜 1勺"
+            ],
+            steps: [
+              "步骤1：燕麦片与牛奶一起煮至浓稠",
+              "步骤2：倒入碗中，放凉至温热",
+              "步骤3：铺上蓝莓和切片香蕉",
+              "步骤4：撒上杏仁和奇亚籽",
+              "步骤5：淋上蜂蜜即可"
+            ]
+          },
+          // 用于动态刷新的菜谱数据
+          111: {
+            id: 111,
+            title: "彩虹奇亚籽布丁",
+            description: "ins风超颜值早餐，营养满分！",
+            image: "https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Rainbow Girl",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face",
+              title: "健康博主",
+              time: "1小时前",
+              reason: "这款布丁颜值爆表！分层的彩虹色太美了，奇亚籽提供丰富的欧米伽3脂肪酸，每一口都是健康与美味的结合，拍照发圈必备！"
+            },
+            ingredients: [
+              "奇亚籽 30g",
+              "椰浆 200ml",
+              "草莓 50g",
+              "芒果 50g",
+              "蓝莓 30g",
+              "蜂蜜 适量",
+              "薄荷叶 装饰"
+            ],
+            steps: [
+              "步骤1：奇亚籽浸泡椰浆30分钟至凝胶状",
+              "步骤2：草莓打成泥，调入少许蜂蜜",
+              "步骤3：芒果切丁，蓝莓洗净",
+              "步骤4：在杯中分层装入草莓泥、奇亚籽布丁、芒果丁",
+              "步骤5：顶部放蓝莓和薄荷叶装饰"
+            ]
+          },
+          112: {
+            id: 112,
+            title: "云朵鸡蛋卷",
+            description: "蓬松如云的法式蛋卷，满满仪式感！",
+            image: "https://images.unsplash.com/photo-1506084868230-bb9d95c24759?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "French Chef",
+              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+              title: "法餐主厨",
+              time: "2小时前",
+              reason: "这款蛋卷技法来自法式料理，蛋白打发后的蓬松质感如云朵般轻盈，搭配新鲜水果，既有营养又有优雅的用餐体验！"
+            },
+            ingredients: [
+              "鸡蛋 3个",
+              "淡奶油 2勺",
+              "糖粉 1勺",
+              "黄油 10g",
+              "新鲜浆果 适量",
+              "香草精 几滴"
+            ],
+            steps: [
+              "步骤1：分离蛋黄蛋白，蛋白打发至硬性发泡",
+              "步骤2：蛋黄加淡奶油和香草精拌匀",
+              "步骤3：蛋黄液轻柔拌入蛋白中",
+              "步骤4：平底锅融化黄油，倒入蛋液小火煎制",
+              "步骤5：半熟时加入浆果，对折成卷即可"
+            ]
+          },
+          113: {
+            id: 113,
+            title: "抹茶白巧克力司康",
+            description: "英式下午茶的精致选择，优雅迷人！",
+            image: "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "Tea Lady",
+              avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+              title: "英式茶文化专家",
+              time: "3小时前",
+              reason: "正宗的英式司康配方，抹茶的苦涩和白巧的甜腻平衡得恰到好处，配一壶好茶，仿佛置身伦敦的优雅下午茶时光！"
+            },
+            ingredients: [
+              "低筋面粉 200g",
+              "抹茶粉 10g",
+              "白巧克力 50g",
+              "黄油 50g",
+              "牛奶 80ml",
+              "泡打粉 5g",
+              "糖 30g"
+            ],
+            steps: [
+              "步骤1：面粉、抹茶粉、泡打粉过筛混合",
+              "步骤2：加入冷黄油块，搓成粗粒状",
+              "步骤3：白巧克力切小块，拌入面粉中",
+              "步骤4：倒入牛奶，轻柔揉成团",
+              "步骤5：擀成厚片切块，烤箱200度烤15分钟"
+            ]
+          },
+          114: {
+            id: 114,
+            title: "金枪鱼牛油果塔",
+            description: "低卡高蛋白，健身达人最爱！",
+            image: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Fit Girl",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face",
+              title: "健身博主",
+              time: "4小时前",
+              reason: "这道菜完美符合我的健身餐标准！金枪鱼提供优质蛋白质，牛油果富含好脂肪，颜值和营养都在线，是我减脂期的最爱！"
+            },
+            ingredients: [
+              "金枪鱼罐头 1罐",
+              "牛油果 1个",
+              "小番茄 5个",
+              "柠檬汁 1勺",
+              "橄榄油 1勺",
+              "海盐 少许",
+              "黑胡椒 少许"
+            ],
+            steps: [
+              "步骤1：牛油果去核切块",
+              "步骤2：金枪鱼沥干，用叉子压散",
+              "步骤3：小番茄切半",
+              "步骤4：所有食材混合，调入柠檬汁和橄榄油",
+              "步骤5：用海盐和黑胡椒调味即可"
+            ]
+          },
+          115: {
+            id: 115,
+            title: "紫薯椰蓉球",
+            description: "天然紫色颜值担当，健康甜品首选！",
+            image: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "Purple Queen",
+              avatar: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
+              title: "天然食材爱好者",
+              time: "1天前",
+              reason: "紫薯的天然紫色太美了！富含花青素，椰蓉的香甜完美融合，无添加的健康甜品，连小朋友都很喜欢，是我家的常备点心！"
+            },
+            ingredients: [
+              "紫薯 300g",
+              "椰蓉 100g",
+              "蜂蜜 2勺",
+              "椰浆 3勺",
+              "椰蓉 适量（装饰用）"
+            ],
+            steps: [
+              "步骤1：紫薯蒸熟压成泥",
+              "步骤2：加入椰蓉、蜂蜜和椰浆拌匀",
+              "步骤3：揉成无颗粒的紫薯泥",
+              "步骤4：取适量搓成小球",
+              "步骤5：表面滚上椰蓉装饰即可"
+            ]
+          }
+        }
+      },
+      
+      // 快手懒人菜
+      quick: {
+        default: [201, 202, 203, 204, 205],
+        more: [206, 207, 208, 209, 210],
+        refresh: [211, 212, 213, 214, 215], // 用于动态刷新的菜谱池
+        all: {
+          201: {
+            id: 201,
+            title: "番茄鸡蛋面",
+            description: "10分钟搞定，经典家常味",
+            image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "李妈妈",
+              avatar: "https://images.unsplash.com/photo-1463453091185-61582044d556?w=100&h=100&fit=crop&crop=face",
+              title: "家庭主妇",
+              time: "今天 12:30",
+              reason: "这是我家最常吃的快手午餐，10分钟就能做好，酸甜可口，大人小孩都爱吃。番茄的酸甜融入鸡蛋的香，简单却美味，配面条最合适不过了！"
+            },
+            ingredients: [
+              "面条 1把",
+              "番茄 2个",
+              "鸡蛋 2个",
+              "葱花 适量",
+              "盐 少许",
+              "糖 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：番茄切块，鸡蛋打散",
+              "步骤2：锅中加水烧开，放入面条煮熟",
+              "步骤3：另起锅，倒油，炒熟鸡蛋盛出",
+              "步骤4：同一锅中炒香番茄，加少许水、盐和糖",
+              "步骤5：倒入鸡蛋翻炒，淋在煮好的面条上，撒葱花即可"
+            ]
+          },
+          202: {
+            id: 202,
+            title: "火腿芝士煎蛋",
+            description: "5分钟快手早餐，也适合当午餐",
+            image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "王上班族",
+              avatar: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=100&h=100&fit=crop&crop=face",
+              title: "程序员",
+              time: "昨天 13:00",
+              reason: "作为程序员，午休时间很短，这道菜是我的最爱。只需一个平底锅，5分钟就能做好，蛋白质丰富，吃了下午不犯困，简单又管饱，强烈推荐给忙碌的上班族！"
+            },
+            ingredients: [
+              "鸡蛋 2个",
+              "火腿 2片",
+              "芝士片 1片",
+              "盐和黑胡椒 少许",
+              "食用油 少许"
+            ],
+            steps: [
+              "步骤1：火腿切小块",
+              "步骤2：平底锅刷油，小火加热",
+              "步骤3：打入鸡蛋，撒少许盐和胡椒",
+              "步骤4：鸡蛋半凝固时放入火腿和芝士片",
+              "步骤5：待芝士融化，鸡蛋熟透即可"
+            ]
+          },
+          203: {
+            id: 203,
+            title: "五分钟快手汤面",
+            description: "有菜有汤，暖身又暖胃",
+            image: "https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "张学生",
+              avatar: "https://images.unsplash.com/photo-1553177059-6b8c93e5f37f?w=100&h=100&fit=crop&crop=face",
+              title: "大学生",
+              time: "3天前",
+              reason: "这是我在宿舍最常做的午餐，只需要一个小电锅就能搞定。用方便面调料包做汤底，再加点青菜和鸡蛋，比单纯吃方便面健康多了，5分钟就能做好，特别适合忙碌的学生党。"
+            },
+            ingredients: [
+              "方便面 1包",
+              "鸡蛋 1个",
+              "青菜 1小把",
+              "火腿肠 1根",
+              "葱花 少许"
+            ],
+            steps: [
+              "步骤1：锅中加水烧开",
+              "步骤2：放入方便面饼和调料包",
+              "步骤3：打入鸡蛋，用筷子轻轻搅散",
+              "步骤4：加入青菜和切好的火腿肠",
+              "步骤5：煮1-2分钟至面条熟透，撒葱花即可"
+            ]
+          },
+          204: {
+            id: 204,
+            title: "即食鸡胸肉沙拉",
+            description: "免开火，3分钟搞定健康午餐",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "刘健身",
+              avatar: "https://images.unsplash.com/photo-1544723795-3fb6469f5b39?w=100&h=100&fit=crop&crop=face",
+              title: "健身爱好者",
+              time: "1周前",
+              reason: "这款沙拉是我的健身期午餐首选，完全不用开火，3分钟就能做好。即食鸡胸肉提供蛋白质，各种蔬菜提供纤维和维生素，淋上低脂沙拉酱，健康又美味，减脂期也能吃。"
+            },
+            ingredients: [
+              "即食鸡胸肉 100g",
+              "生菜 1把",
+              "小番茄 6个",
+              "黄瓜 1/2根",
+              "玉米粒 50g",
+              "低脂沙拉酱 1勺"
+            ],
+            steps: [
+              "步骤1：生菜洗净撕成小块",
+              "步骤2：番茄对半切，黄瓜切片",
+              "步骤3：鸡胸肉撕成小块",
+              "步骤4：将所有食材放入碗中",
+              "步骤5：淋上沙拉酱拌匀即可"
+            ]
+          },
+          205: {
+            id: 205,
+            title: "快手番茄炖豆腐",
+            description: "15分钟搞定，营养又下饭",
+            image: "https://images.unsplash.com/photo-1607532941433-304659e8198a?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "陈素食",
+              avatar: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=100&h=100&fit=crop&crop=face",
+              title: "素食者",
+              time: "4天前",
+              reason: "这道菜是我家常备的快手素食，豆腐富含植物蛋白，番茄提供维生素，两者搭配酸甜可口，非常下饭。做法简单，15分钟就能做好，适合不想吃太油腻的日子。"
+            },
+            ingredients: [
+              "嫩豆腐 1块",
+              "番茄 2个",
+              "葱花 适量",
+              "盐 少许",
+              "糖 少许",
+              "生抽 1勺",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：豆腐切块，番茄切丁",
+              "步骤2：热锅倒油，炒香番茄至出汁",
+              "步骤3：加入适量水、盐、糖和生抽",
+              "步骤4：放入豆腐块，小火炖5分钟",
+              "步骤5：大火收汁，撒上葱花即可"
+            ]
+          },
+          // 快手懒人菜额外5个
+          206: {
+            id: 206,
+            title: "老干妈炒饭",
+            description: "剩饭变身美味，10分钟搞定",
+            image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "赵懒人",
+              avatar: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=100&h=100&fit=crop&crop=face",
+              title: "上班族",
+              time: "2天前",
+              reason: "这是我处理剩饭的绝招！只需一勺老干妈，就能让普通的白米饭变得香气扑鼻，再加上鸡蛋和葱花，10分钟就能做好一顿美味午餐，辣辣的特别开胃。"
+            },
+            ingredients: [
+              "剩米饭 1碗",
+              "鸡蛋 1个",
+              "老干妈 1勺",
+              "葱花 适量",
+              "盐 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：鸡蛋打散，葱花准备好",
+              "步骤2：热锅倒油，倒入鸡蛋炒熟盛出",
+              "步骤3：同一锅中倒入剩米饭，炒散",
+              "步骤4：加入老干妈和少许盐，翻炒均匀",
+              "步骤5：倒入炒好的鸡蛋，撒上葱花，炒匀即可"
+            ]
+          },
+          207: {
+            id: 207,
+            title: "速成版麻婆豆腐",
+            description: "20分钟搞定，麻辣鲜香",
+            image: "https://images.unsplash.com/photo-1607532941433-304659e8198a?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "川菜爱好者",
+              avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+              title: "美食博主",
+              time: "5天前",
+              reason: "这款速成版麻婆豆腐简化了传统做法，但保留了麻辣鲜香的特点。用现成的麻婆豆腐调料包，20分钟就能做好，配米饭吃简直绝了，适合想吃辣又没时间的人。"
+            },
+            ingredients: [
+              "嫩豆腐 1块",
+              "猪肉末 100g",
+              "麻婆豆腐调料包 1包",
+              "葱花 适量",
+              "食用油 适量",
+              "水淀粉 少许"
+            ],
+            steps: [
+              "步骤1：豆腐切块，用热水焯烫一下",
+              "步骤2：热锅倒油，炒香猪肉末",
+              "步骤3：加入调料包和适量水",
+              "步骤4：放入豆腐，小火煮5分钟",
+              "步骤5：用水淀粉勾芡，撒上葱花即可"
+            ]
+          },
+          208: {
+            id: 208,
+            title: "微波炉快手蒸蛋",
+            description: "不用开火，10分钟嫩滑蒸蛋",
+            image: "https://images.unsplash.com/photo-1506084868230-bb9d95c24759?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "孙学生",
+              avatar: "https://images.unsplash.com/photo-1552058544-f2b08422138a?w=100&h=100&fit=crop&crop=face",
+              title: "大学生",
+              reason: "这是我宿舍必备菜谱，只需要一个微波炉就能做出嫩滑的蒸蛋。蛋白质丰富，口感细腻，还可以根据口味加入不同调料，10分钟就能搞定，特别适合没有厨房的学生党。"
+            },
+            ingredients: [
+              "鸡蛋 2个",
+              "温水 150ml",
+              "盐 少许",
+              "生抽 1勺",
+              "香油 几滴",
+              "葱花 适量"
+            ],
+            steps: [
+              "步骤1：鸡蛋打入可微波的碗中，打散",
+              "步骤2：加入温水、盐，搅拌均匀",
+              "步骤3：撇去表面泡沫，盖上保鲜膜，留一个小口",
+              "步骤4：微波炉中高火加热3-4分钟",
+              "步骤5：取出后淋上生抽和香油，撒葱花即可"
+            ]
+          },
+          209: {
+            id: 209,
+            title: "香肠炒青菜",
+            description: "15分钟搞定，荤素搭配",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "吴妈妈",
+              avatar: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?w=100&h=100&fit=crop&crop=face",
+              title: "家庭主妇",
+              time: "1周前",
+              reason: "这道菜是我家餐桌上的常客，做法简单，营养均衡。香肠的咸香和青菜的清爽完美结合，15分钟就能做好，无论是配米饭还是面条都很合适，孩子们也爱吃。"
+            },
+            ingredients: [
+              "香肠 2根",
+              "青菜 300g",
+              "蒜末 适量",
+              "盐 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：香肠切片，青菜洗净切段",
+              "步骤2：热锅倒油，爆香蒜末",
+              "步骤3：放入香肠片翻炒至出油",
+              "步骤4：加入青菜大火翻炒至变色",
+              "步骤5：加少许盐调味，炒匀即可"
+            ]
+          },
+          210: {
+            id: 210,
+            title: "简易版西红柿鸡蛋盖浇饭",
+            description: "20分钟搞定，米饭杀手",
+            image: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "郑厨师",
+              avatar: "https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=100&h=100&fit=crop&crop=face",
+              title: "家常菜厨师",
+              time: "3天前",
+              reason: "这道盖浇饭是最经典的家常菜之一，做法简单却美味无比。酸甜的西红柿鸡蛋卤汁浇在米饭上，拌一拌每一口都充满幸福感，20分钟就能做好，适合一人食。"
+            },
+            ingredients: [
+              "米饭 1碗",
+              "西红柿 2个",
+              "鸡蛋 2个",
+              "葱花 适量",
+              "盐 少许",
+              "糖 少许",
+              "食用油 适量"
+            ],
+            steps: [
+              "步骤1：西红柿切块，鸡蛋打散",
+              "步骤2：热锅倒油，炒熟鸡蛋盛出",
+              "步骤3：同一锅中炒香西红柿，加少许水、盐和糖",
+              "步骤4：煮至西红柿软烂出汁，倒入鸡蛋翻炒均匀",
+              "步骤5：将做好的西红柿鸡蛋浇在米饭上，撒葱花即可"
+            ]
+          },
+          // 用于动态刷新的菜谱数据
+          211: {
+            id: 211,
+            title: "懒人电饭煲焖饭",
+            description: "一键搞定，香喷喷的一锅饭！",
+            image: "https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "懒人救星",
+              avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+              title: "懒人料理专家",
+              time: "30分钟前",
+              reason: "这道焖饭简直是懒人的福音！所有食材往电饭煲里一丢，按下开关就等着吃，香肠的咸香融入米饭，每一粒都有味道！"
+            },
+            ingredients: [
+              "大米 2杯",
+              "香肠 2根",
+              "土豆 1个",
+              "胡萝卜 半根",
+              "豌豆 50g",
+              "生抽 2勺",
+              "料酒 1勺"
+            ],
+            steps: [
+              "步骤1：大米洗净，加水1.5倍",
+              "步骤2：香肠切片，土豆胡萝卜切丁",
+              "步骤3：所有食材和调料倒入电饭煲",
+              "步骤4：搅拌均匀，按下煮饭键",
+              "步骤5：跳键后焖10分钟即可"
+            ]
+          },
+          212: {
+            id: 212,
+            title: "微波炉蒸蛋羹",
+            description: "3分钟嫩滑蒸蛋，零失败！",
+            image: "https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "上班族小李",
+              avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+              title: "快手料理达人",
+              time: "1小时前",
+              reason: "用微波炉做蒸蛋羹太方便了！嫩滑如布丁，营养丰富，早餐或夜宵都很棒，关键是快到不敢相信，3分钟就搞定！"
+            },
+            ingredients: [
+              "鸡蛋 2个",
+              "温水 150ml",
+              "盐 少许",
+              "香油 几滴",
+              "葱花 适量"
+            ],
+            steps: [
+              "步骤1：鸡蛋打散，加盐拌匀",
+              "步骤2：倒入温水搅拌至无泡沫",
+              "步骤3：过筛倒入微波炉专用碗",
+              "步骤4：盖上盖子，微波炉中火3分钟",
+              "步骤5：滴香油撒葱花即可"
+            ]
+          },
+          213: {
+            id: 213,
+            title: "免煮酸奶杯",
+            description: "颜值爆表的免煮甜品，5分钟搞定！",
+            image: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600&h=400&fit=crop&crop=center",
+            difficulty: "超简单",
+            critic: {
+              name: "甜品小仙女",
+              avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b786?w=100&h=100&fit=crop&crop=face",
+              title: "免煮甜品爱好者",
+              time: "2小时前",
+              reason: "这款酸奶杯颜值超高！分层效果特别好看，酸甜的口感很清爽，最重要的是完全不用开火，5分钟就能做好！"
+            },
+            ingredients: [
+              "酸奶 200ml",
+              "消化饼干 5块",
+              "草莓 5个",
+              "蓝莓 30g",
+              "蜂蜜 适量",
+              "薄荷叶 装饰"
+            ],
+            steps: [
+              "步骤1：消化饼干压碎备用",
+              "步骤2：草莓切片，蓝莓洗净",
+              "步骤3：杯底铺饼干碎",
+              "步骤4：分层放酸奶和水果",
+              "步骤5：淋蜂蜜，薄荷叶装饰"
+            ]
+          },
+          214: {
+            id: 214,
+            title: "懒人版披萨吐司",
+            description: "用吐司做披萨，懒人的智慧结晶！",
+            image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "创意大王",
+              avatar: "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?w=100&h=100&fit=crop&crop=face",
+              title: "懒人创意料理",
+              time: "3小时前",
+              reason: "这个披萨吐司简直是天才发明！用吐司代替披萨饼底，10分钟就能享受到披萨的美味，拉丝效果一点不输正宗披萨！"
+            },
+            ingredients: [
+              "吐司 4片",
+              "番茄酱 适量",
+              "马苏里拉奶酪 100g",
+              "香肠 2根",
+              "青椒 半个",
+              "洋葱 1/4个"
+            ],
+            steps: [
+              "步骤1：吐司片涂上番茄酱",
+              "步骤2：香肠切片，青椒洋葱切丝",
+              "步骤3：铺上香肠和蔬菜",
+              "步骤4：撒上马苏里拉奶酪",
+              "步骤5：烤箱180度烤8分钟至奶酪融化"
+            ]
+          },
+          215: {
+            id: 215,
+            title: "免揉免醒发面包",
+            description: "神奇免揉面包，懒人也能做面包师！",
+            image: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=600&h=400&fit=crop&crop=center",
+            difficulty: "中等",
+            critic: {
+              name: "面包新手",
+              avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+              title: "烘焙爱好者",
+              time: "1天前",
+              reason: "作为一个手残党，这个免揉面包拯救了我！不用揉面不用发酵，直接烤就行，外酥内软，口感一点不输手工面包！"
+            },
+            ingredients: [
+              "自发粉 300g",
+              "酸奶 250ml",
+              "盐 5g",
+              "糖 20g",
+              "橄榄油 30ml"
+            ],
+            steps: [
+              "步骤1：所有材料混合搅拌成团",
+              "步骤2：不用揉面，直接整形",
+              "步骤3：表面刷橄榄油",
+              "步骤4：烤箱预热200度",
+              "步骤5：烤25分钟至表面金黄即可"
+            ]
+          }
+        }
+      },
+      
+      // 健康轻食
+      healthy: {
+        default: [301, 302, 303, 304, 305],
+        more: [306, 307, 308, 309, 310],
+        all: {
+          // 健康轻食菜谱数据，结构同上
+          301: {
+            id: 301,
+            title: "彩虹蔬菜沙拉",
+            description: "低卡高纤维，维生素满满",
+            image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop&crop=center",
+            difficulty: "简单",
+            critic: {
+              name: "林营养师",
+              avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=100&h=100&fit=crop&crop=face",
+              title: "营养师",
+              time: "2天前",
+              reason: "这道彩虹沙拉包含了多种颜色的蔬菜，每种颜色代表不同的营养素，搭配自制柠檬汁，低卡又美味，是健康轻食的首选，特别适合减肥期间食用。"
+            },
+            ingredients: [
+              "紫甘蓝 1/4个",
+              "胡萝卜 1根",
+              "黄瓜 1根",
+              "彩椒 1个",
+              "生菜 1把",
+              "柠檬汁 1个",
+              "橄榄油 1勺",
+              "盐和黑胡椒 适量"
+            ],
+            steps: [
+              "步骤1：所有蔬菜洗净切丝或切块",
+              "步骤2：放入大碗中混合",
+              "步骤3：柠檬汁、橄榄油、盐和胡椒混合成酱汁",
+              "步骤4：淋在蔬菜上",
+              "步骤5：轻轻拌匀即可"
+            ]
+          },
+          // 其余健康轻食菜谱省略，结构同上
+          302: { id: 302, title: "烤鸡胸肉蔬菜卷", description: "高蛋白低脂肪，便携又美味" },
+          303: { id: 303, title: "牛油果虾仁沙拉", description: "健康脂肪与优质蛋白的完美结合" },
+          304: { id: 304, title: "紫薯燕麦粥", description: "低GI食物，提供持久能量" },
+          305: { id: 305, title: "蒸蔬菜拼盘", description: "保留营养，原汁原味" },
+          306: { id: 306, title: "希腊酸奶水果杯", description: "富含益生菌，助消化" },
+          307: { id: 307, title: "烤三文鱼配芦笋", description: "富含Omega-3脂肪酸" },
+          308: { id: 308, title: "藜麦蔬菜汤", description: "低卡饱腹，营养丰富" },
+          309: { id: 309, title: "蔬菜鸡肉卷饼", description: "全麦饼皮，高纤维" },
+          310: { id: 310, title: "水果坚果沙拉", description: "天然甜味，健康零食" }
+        }
+      }
+    };
+
+    // DOM元素
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+    const recipesGrid = document.getElementById('recipesGrid');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const sceneExploreBtn = document.getElementById('sceneExploreBtn');
+    const sceneModal = document.getElementById('sceneModal');
+    const closeModal = document.getElementById('closeModal');
+    const generateChannelBtn = document.getElementById('generateChannelBtn');
+    const tabBtns = document.querySelectorAll('.pill-button[data-tab]');
+    const channelIntro = document.getElementById('channelIntro');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshBtnText = document.getElementById('refreshBtnText');
+    
+    // AI大厨相关元素
+    const aiChefBtn = document.getElementById('aiChefBtn');
+    const aiChefModal = document.getElementById('aiChefModal');
+    const aiChefSheet = document.getElementById('aiChefSheet');
+    const closeAiChefModal = document.getElementById('closeAiChefModal');
+    const aiChefName = document.getElementById('aiChefName');
+    const aiChefDescription = document.getElementById('aiChefDescription');
+    const editTriggerBtn = document.getElementById('editTriggerBtn');
+    const expandableInput = document.getElementById('expandableInput');
+    const updateSettingBtn = document.getElementById('updateSettingBtn');
+    const chefModifyInput = document.getElementById('chefModifyInput');
+
+    // 当前激活的专题和已加载的菜谱ID
+    let activeChannel = 'xiexiu';
+    let loadedRecipeIds = [...recipesData[activeChannel].default];
+    
+    // 刷新相关变量
+    let refreshRecipeIds = [...recipesData[activeChannel].refresh]; // 刷新菜谱池
+    let refreshIndex = 0; // 当前刷新索引
+    const channelConfig = {
+      xiexiu: {
+        title: '邪修菜谱',
+        description: '突破常规的烹饪方式，意想不到的美味组合',
+        loadMoreText: '再来点邪修！',
+        refreshText: '更多奇怪菜单',
+        aiChef: {
+          name: '邪修料理大师',
+          description: '热爱用奇怪菜谱装点生活，擅长食材混搭，用最趁手的厨具（比如电饭煲、烤箱）复刻复杂菜品。'
+        }
+      },
+      'white-lunch': {
+        title: '漂亮白人饭-午餐版',
+        description: '简约、健康、高颜值的午餐选择',
+        loadMoreText: '再来点漂亮白人饭！',
+        refreshText: '再来几份漂亮饭',
+        aiChef: {
+          name: '优雅生活导师',
+          description: '追求精致的生活美学，擅长制作颜值很高的轻食料理，崇尚简约而不简单的烹饪哲学，每道菜都像艺术品。'
+        }
+      },
+      quick: {
+        title: '快手懒人菜',
+        description: '30分钟内搞定的美味，适合忙碌上班族',
+        loadMoreText: '再来点快手菜！',
+        refreshText: '给我也来点草',
+        aiChef: {
+          name: '效率厨神',
+          description: '时间就是金钱的信徒，专精于用最少的步骤做出最美味的料理，懒人神器大师，让每个懒人都能吃到好饭。'
+        }
+      },
+      healthy: {
+        title: '健康轻食',
+        description: '低卡、营养、均衡的轻食菜谱',
+        loadMoreText: '再来点健康轻食！',
+        refreshText: '更多轻食选择',
+        aiChef: {
+          name: '营养搭配专家',
+          description: '专注于营养均衡的轻食搭配，深谙食材营养成分，能在保证美味的同时为身体提供最佳的营养组合。'
+        }
+      }
+    };
+
+    // 动态刷新按钮事件
+    refreshBtn.addEventListener('click', () => {
+      const channelData = recipesData[activeChannel];
+      
+      // 检查是否还有可刷新的菜谱
+      if (refreshIndex >= refreshRecipeIds.length) {
+        // 重置刷新索引，循环使用
+        refreshIndex = 0;
+      }
+      
+      // 获取要加载的2个菜谱ID
+      const recipesToAdd = [];
+      for (let i = 0; i < 2 && refreshIndex < refreshRecipeIds.length; i++) {
+        recipesToAdd.push(refreshRecipeIds[refreshIndex]);
+        refreshIndex++;
+      }
+      
+      if (recipesToAdd.length === 0) return;
+      
+      // 添加动画效果
+      refreshBtn.style.transform = 'rotate(360deg)';
+      refreshBtn.style.opacity = '0.7';
+      
+      setTimeout(() => {
+        // 创建新菜谱卡片并添加到顶部
+        recipesToAdd.forEach((recipeId, index) => {
+          const recipe = channelData.all[recipeId];
+          if (recipe) {
+            const card = createRecipeCard(recipe);
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(-20px)';
+            
+            // 插入到菜谱网格的顶部
+            recipesGrid.insertBefore(card, recipesGrid.firstChild);
+            
+            // 添加展开动画
+            setTimeout(() => {
+              card.style.transition = 'all 0.5s cubic-bezier(0.4, 0, 0.2, 1)';
+              card.style.opacity = '1';
+              card.style.transform = 'translateY(0)';
+            }, index * 100);
+          }
+        });
+        
+        // 重置按钮状态
+        refreshBtn.style.transform = 'rotate(0deg)';
+        refreshBtn.style.opacity = '1';
+        
+        // 绑定新添加菜谱的事件
+        bindRecipeEvents();
+        
+      }, 300);
+    });
+
+    // AI大厨功能变量
+    let isInputExpanded = false;
+    let hasUserInput = false;
+
+    // 更新AI大厨信息
+    function updateAiChefInfo() {
+      const chefData = channelConfig[activeChannel].aiChef;
+      aiChefName.textContent = chefData.name;
+      aiChefDescription.textContent = chefData.description;
+    }
+
+    // 更新按钮状态
+    function updateButtonState() {
+      if (hasUserInput) {
+        updateSettingBtn.disabled = false;
+        updateSettingBtn.className = 'w-full px-4 py-3 bg-primary text-white rounded-lg font-medium transition-all hover:bg-primary/90 cursor-pointer';
+      } else {
+        updateSettingBtn.disabled = true;
+        updateSettingBtn.className = 'w-full px-4 py-3 bg-gray-300 text-gray-500 rounded-lg font-medium transition-all cursor-not-allowed';
+      }
+    }
+
+    // 展开输入框
+    function expandInput() {
+      if (!isInputExpanded) {
+        isInputExpanded = true;
+        expandableInput.style.maxHeight = '200px';
+        setTimeout(() => {
+          chefModifyInput.focus();
+        }, 150);
+      }
+    }
+
+    // 收起输入框
+    function collapseInput() {
+      isInputExpanded = false;
+      expandableInput.style.maxHeight = '0';
+      chefModifyInput.value = '';
+      hasUserInput = false;
+      updateButtonState();
+    }
+
+    // 显示AI大厨浮层
+    function showAiChefModal() {
+      updateAiChefInfo();
+      aiChefModal.classList.remove('hidden');
+      setTimeout(() => {
+        aiChefSheet.style.transform = 'translateY(0)';
+        // 重新绑定editTriggerBtn事件（确保在浮层内容更新后）
+        const currentEditTriggerBtn = document.getElementById('editTriggerBtn');
+        if (currentEditTriggerBtn) {
+          currentEditTriggerBtn.addEventListener('click', expandInput);
+        }
+      }, 10);
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 隐藏AI大厨浮层
+    function hideAiChefModal() {
+      aiChefSheet.style.transform = 'translateY(100%)';
+      setTimeout(() => {
+        aiChefModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        // 重置状态
+        collapseInput();
+      }, 500);
+    }
+
+    // AI大厨事件绑定
+    aiChefBtn.addEventListener('click', showAiChefModal);
+    closeAiChefModal.addEventListener('click', hideAiChefModal);
+    editTriggerBtn.addEventListener('click', expandInput);
+
+    // 点击背景关闭浮层
+    aiChefModal.addEventListener('click', (e) => {
+      if (e.target === aiChefModal) {
+        hideAiChefModal();
+      }
+    });
+
+    // 输入框内容变化监听
+    chefModifyInput.addEventListener('input', (e) => {
+      const inputValue = e.target.value.trim();
+      hasUserInput = inputValue.length > 0;
+      updateButtonState();
+    });
+
+    // 更新设定按钮
+    updateSettingBtn.addEventListener('click', () => {
+      if (!hasUserInput) return;
+      
+      const newRequirement = chefModifyInput.value.trim();
+      
+      // 模拟更新AI大厨设定
+      const currentChef = channelConfig[activeChannel].aiChef;
+      currentChef.description = `${currentChef.description} 用户要求：${newRequirement}`;
+      
+      // 显示成功状态
+      updateSettingBtn.textContent = '设定已更新！';
+      updateSettingBtn.className = 'w-full px-4 py-3 bg-green-500 text-white rounded-lg font-medium transition-all';
+      
+      setTimeout(() => {
+        // 关闭浮层
+        hideAiChefModal();
+        
+        // 执行页面刷新
+        setTimeout(() => {
+          window.location.reload();
+        }, 300);
+      }, 1000);
+    });
+
+    // 加载更多菜谱
+    loadMoreBtn.addEventListener('click', () => {
+      // 显示加载指示器
+      loadingIndicator.classList.remove('hidden');
+      loadMoreBtn.classList.add('hidden');
+      
+      // 模拟网络请求延迟
+      setTimeout(() => {
+        // 获取当前专题可加载的更多菜谱
+        const channelData = recipesData[activeChannel];
+        // 过滤掉已加载的菜谱
+        const availableRecipes = channelData.more.filter(id => !loadedRecipeIds.includes(id));
+        
+        if (availableRecipes.length > 0) {
+          // 每次加载3个新菜谱
+          const recipesToAdd = availableRecipes.slice(0, 3);
+          
+          // 添加菜谱到网格
+          recipesToAdd.forEach((recipeId, index) => {
+            const recipe = channelData.all[recipeId];
+            const recipeCard = createRecipeCard(recipe);
+            recipeCard.style.animationDelay = `${index * 0.1}s`;
+            recipesGrid.appendChild(recipeCard);
+            loadedRecipeIds.push(recipeId);
+          });
+        } else {
+          // 如果没有更多菜谱了，显示提示
+          const noMoreMsg = document.createElement('div');
+          noMoreMsg.className = 'text-center text-gray-500 text-sm py-4';
+          noMoreMsg.textContent = '已经没有更多菜谱了哦~';
+          recipesGrid.appendChild(noMoreMsg);
+          // 隐藏加载更多按钮
+          loadMoreBtn.classList.add('hidden');
+        }
+        
+        // 隐藏加载指示器
+        loadingIndicator.classList.add('hidden');
+        
+        // 如果还有更多菜谱，显示加载更多按钮
+        if (loadedRecipeIds.length < [...channelData.default, ...channelData.more].length) {
+          loadMoreBtn.classList.remove('hidden');
+        }
+        
+        // 为新添加的菜谱绑定事件
+        bindRecipeEvents();
+      }, 1500);
+    });
+
+    // 创建菜谱卡片 - 朋友圈风格
+    function createRecipeCard(recipe) {
+      const card = document.createElement('div');
+      card.className = 'recipe-card bg-white rounded-xl overflow-hidden shadow-sm card-hover fade-in';
+      
+      // 难度标签样式
+      let difficultyClass = 'bg-primary';
+      if (recipe.difficulty === '邪修大师') {
+        difficultyClass = 'bg-red-500';
+      } else if (recipe.difficulty === '入门级' || recipe.difficulty === '超简单') {
+        difficultyClass = 'bg-secondary';
+      }
+      
+      card.innerHTML = `
+        <!-- 评论家信息 -->
+        <div class="p-4 flex items-center">
+          <img src="${recipe.critic.avatar}" alt="${recipe.critic.name}" class="w-10 h-10 rounded-full object-cover mr-3">
+          <div>
+            <h4 class="font-semibold">${recipe.critic.name}</h4>
+            <p class="text-xs text-gray-500">${recipe.critic.title} · ${recipe.critic.time || '刚刚'}</p>
+          </div>
+        </div>
+        
+        <!-- 菜谱内容 -->
+        <div class="px-4 pb-4">
+          <!-- 推荐理由 -->
+          <p class="text-sm mb-3">
+            <span class="font-medium">推荐理由：</span>${recipe.critic.reason}
+          </p>
+          
+          <h3 class="text-lg font-bold mb-2">${recipe.title}</h3>
+          <p class="text-gray-500 text-sm mb-3">${recipe.description}</p>
+          
+          <div class="relative rounded-lg overflow-hidden mb-3">
+            <img src="${recipe.image}" alt="${recipe.title}" class="w-full h-48 object-cover">
+            <div class="absolute top-2 right-2 ${difficultyClass} text-white text-xs font-bold px-2 py-1 rounded">
+              ${recipe.difficulty}
+            </div>
+          </div>
+          
+          <!-- 食材清单 -->
+          <div class="mb-3">
+            <button class="show-ingredients w-full flex items-center justify-between py-2 text-sm text-gray-700 border border-gray-200 rounded-lg hover:bg-gray-50 transition-all" data-recipe="${recipe.id}">
+              <span class="flex items-center"><i class="fa fa-shopping-basket text-secondary mr-2"></i>食材清单</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="ingredients${recipe.id}" class="ingredients-content hidden mt-2 text-sm text-gray-600 space-y-1 pl-6">
+              ${recipe.ingredients.map(ingredient => `
+                <li class="flex items-center"><i class="fa fa-check-circle text-secondary text-xs mr-2"></i>${ingredient}</li>
+              `).join('')}
+            </div>
+          </div>
+          
+          <!-- 烹饪做法 -->
+          <div class="mb-3">
+            <button class="show-recipe w-full flex items-center justify-between py-2 text-sm text-primary border border-primary rounded-lg hover:bg-primary hover:text-white transition-all" data-recipe="${recipe.id}">
+              <span>烹饪做法</span>
+              <i class="fa fa-chevron-down transition-transform duration-300"></i>
+            </button>
+            
+            <div id="recipe${recipe.id}" class="recipe-content hidden mt-2 pt-2 border-t border-gray-100 text-sm text-gray-600 space-y-2 pl-1">
+              ${recipe.steps.map(step => `
+                <p><span class="font-semibold text-gray-800">${step}</span></p>
+              `).join('')}
+            </div>
+          </div>
+          
+          <!-- 互动按钮 -->
+          <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-thumbs-o-up"></i>
+              <span class="text-sm">喜欢</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-comment-o"></i>
+              <span class="text-sm">评论</span>
+            </button>
+            <button class="btn-touch flex items-center space-x-1 text-gray-500 hover:text-primary transition-colors">
+              <i class="fa fa-share"></i>
+              <span class="text-sm">分享</span>
+            </button>
+          </div>
+        </div>
+      `;
+      
+      return card;
+    }
+
+    // 切换专题
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        // 更新激活状态
+        tabBtns.forEach(b => {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        
+        // 更新当前专题
+        activeChannel = btn.dataset.tab;
+        
+        // 更新已加载的菜谱ID
+        loadedRecipeIds = [...recipesData[activeChannel].default];
+        
+        // 更新刷新相关变量
+        refreshRecipeIds = [...recipesData[activeChannel].refresh];
+        refreshIndex = 0;
+        
+        // 更新刷新按钮文案
+        refreshBtnText.textContent = channelConfig[activeChannel].refreshText;
+        
+        // 更新专题介绍
+        channelIntro.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-bold mb-1">${channelConfig[activeChannel].title}</h2>
+              <p class="text-gray-600 text-sm">${channelConfig[activeChannel].description}</p>
+            </div>
+            <button id="aiChefBtn" class="ai-chef-bubble px-3 py-2 rounded-full text-xs font-medium text-primary border border-primary/30 bg-primary/5 hover:bg-primary/10 transition-all">
+              了解AI大厨
+            </button>
+          </div>
+        `;
+        
+        // 重新绑定AI大厨按钮事件（因为按钮被重新创建）
+        const newAiChefBtn = document.getElementById('aiChefBtn');
+        newAiChefBtn.addEventListener('click', showAiChefModal);
+        
+        // 更新加载更多按钮文本
+        loadMoreBtn.querySelector('span').textContent = channelConfig[activeChannel].loadMoreText;
+        
+        // 清空当前菜谱并加载新专题的菜谱
+        recipesGrid.innerHTML = '';
+        
+        // 显示加载指示器，隐藏加载更多按钮
+        loadingIndicator.classList.remove('hidden');
+        loadMoreBtn.classList.add('hidden');
+        
+        setTimeout(() => {
+          // 加载对应专题的默认菜谱
+          const channelData = recipesData[activeChannel];
+          
+          channelData.default.forEach((recipeId, index) => {
+            const recipe = channelData.all[recipeId];
+            const recipeCard = createRecipeCard(recipe);
+            recipeCard.style.animationDelay = `${index * 0.1}s`;
+            recipesGrid.appendChild(recipeCard);
+          });
+          
+          // 隐藏加载指示器，显示加载更多按钮
+          loadingIndicator.classList.add('hidden');
+          loadMoreBtn.classList.remove('hidden');
+          
+          // 如果没有更多菜谱可加载，隐藏加载更多按钮
+          if (channelData.more.length === 0) {
+            loadMoreBtn.classList.add('hidden');
+          }
+          
+          // 绑定事件
+          bindRecipeEvents();
+        }, 1000);
+      });
+    });
+
+    // 打开场景探索模态框
+    sceneExploreBtn.addEventListener('click', () => {
+      sceneModal.classList.remove('hidden');
+      // 触发重排后添加动画类
+      setTimeout(() => {
+        sceneModal.classList.add('opacity-100');
+        sceneModal.querySelector('div').classList.remove('scale-95');
+        sceneModal.querySelector('div').classList.add('scale-100');
+      }, 10);
+      document.body.style.overflow = 'hidden';
+    });
+
+    // 关闭场景探索模态框
+    closeModal.addEventListener('click', closeSceneModal);
+    
+    // 点击模态框外部关闭
+    sceneModal.addEventListener('click', (e) => {
+      if (e.target === sceneModal) {
+        closeSceneModal();
+      }
+    });
+    
+    function closeSceneModal() {
+      sceneModal.classList.remove('opacity-100');
+      sceneModal.querySelector('div').classList.remove('scale-100');
+      sceneModal.querySelector('div').classList.add('scale-95');
+      setTimeout(() => {
+        sceneModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+
+    // 生成专题按钮点击事件
+    generateChannelBtn.addEventListener('click', () => {
+      alert('正在为您生成专属美食专题...\n(实际应用中这里会根据您的选择生成个性化内容)');
+      closeSceneModal();
+    });
+
+    // 绑定菜谱展开/折叠事件
+    function bindRecipeEvents() {
+      // 食材清单展开/折叠
+      document.querySelectorAll('.show-ingredients').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const recipeId = btn.dataset.recipe;
+          const ingredientsContent = document.getElementById(`ingredients${recipeId}`);
+          const icon = btn.querySelector('i');
+          
+          if (ingredientsContent.classList.contains('hidden')) {
+            ingredientsContent.classList.remove('hidden');
+            icon.classList.add('rotate-180');
+          } else {
+            ingredientsContent.classList.add('hidden');
+            icon.classList.remove('rotate-180');
+          }
+        });
+      });
+      
+      // 烹饪做法展开/折叠
+      document.querySelectorAll('.show-recipe').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const recipeId = btn.dataset.recipe;
+          const recipeContent = document.getElementById(`recipe${recipeId}`);
+          const icon = btn.querySelector('i');
+          
+          if (recipeContent.classList.contains('hidden')) {
+            recipeContent.classList.remove('hidden');
+            icon.classList.add('rotate-180');
+            btn.querySelector('span').textContent = '收起做法';
+          } else {
+            recipeContent.classList.add('hidden');
+            icon.classList.remove('rotate-180');
+            btn.querySelector('span').textContent = '烹饪做法';
+          }
+        });
+      });
+    }
+
+    // 场景选择按钮点击事件
+    document.querySelectorAll('.scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('border-primary');
+        btn.classList.toggle('bg-primary/5');
+      });
+    });
+
+    // 饮食偏好按钮点击事件
+    document.querySelectorAll('.preference-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('border-primary');
+        btn.classList.toggle('text-primary');
+      });
+    });
+
+    // 页面滚动时改变导航栏样式
+    window.addEventListener('scroll', () => {
+      const header = document.querySelector('header');
+      if (window.scrollY > 50) {
+        header.classList.add('py-2', 'shadow');
+        header.classList.remove('py-3', 'shadow-sm');
+      } else {
+        header.classList.add('py-3', 'shadow-sm');
+        header.classList.remove('py-2', 'shadow');
+      }
+    });
+
+    // 初始绑定事件
+    bindRecipeEvents();
+
+    // ========== 发现Agent功能 ==========
+    
+    // Agent对话系统
+    class DiscoveryAgent {
+      constructor() {
+        this.currentStep = 0;
+        this.userChoices = {
+          mealType: '',      // 第一轮：场景
+          cuisineStyle: '',  // 第二轮：主题
+          flavorProfile: ''  // 第三轮：口味
+        };
+        this.conversationArea = document.getElementById('conversationArea');
+        this.progressIndicator = document.getElementById('progressIndicator');
+        this.progressText = document.getElementById('progressText');
+        this.naturalInput = document.getElementById('naturalInput');
+        this.sendNaturalInput = document.getElementById('sendNaturalInput');
+        
+        this.init();
+      }
+      
+      init() {
+        // 绑定永久输入事件
+        this.sendNaturalInput.addEventListener('click', () => this.handleNaturalInput());
+        this.naturalInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') this.handleNaturalInput();
+        });
+        
+        // 开始对话
+        setTimeout(() => this.startConversation(), 1000);
+      }
+      
+      startConversation() {
+        // 显示进度指示器
+        this.progressIndicator.classList.remove('hidden');
+        this.updateProgress(1);
+        
+        // 隐藏介绍卡片
+        setTimeout(() => {
+          document.getElementById('agentIntro').style.display = 'none';
+          this.showStep1();
+        }, 1000);
+      }
+      
+      updateProgress(step) {
+        this.currentStep = step;
+        this.progressText.textContent = `${step}/3`;
+        
+        // 更新进度条
+        ['step1', 'step2', 'step3'].forEach((stepId, index) => {
+          const stepElement = document.getElementById(stepId);
+          if (index < step) {
+            stepElement.classList.remove('bg-gray-200');
+            stepElement.classList.add('bg-primary');
+          } else {
+            stepElement.classList.remove('bg-primary');
+            stepElement.classList.add('bg-gray-200');
+          }
+        });
+      }
+      
+      showStep1() {
+        this.conversationArea.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 shadow-sm fade-in">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-clock-o text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-800 mb-2">你想找什么类型的餐食？</h3>
+              <p class="text-gray-500 text-sm">告诉我用餐场景，我帮你找找灵感</p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+              <button class="meal-option group p-6 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-value="breakfast" data-text="早餐">
+                <div class="text-4xl mb-3">🌅</div>
+                <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">早餐</div>
+                <div class="text-xs text-gray-500 mt-1">开启美好一天</div>
+              </button>
+              
+              <button class="meal-option group p-6 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-value="lunch" data-text="午餐">
+                <div class="text-4xl mb-3">☀️</div>
+                <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">午餐</div>
+                <div class="text-xs text-gray-500 mt-1">补充满满能量</div>
+              </button>
+              
+              <button class="meal-option group p-6 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-value="dinner" data-text="晚餐">
+                <div class="text-4xl mb-3">🌙</div>
+                <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">晚餐</div>
+                <div class="text-xs text-gray-500 mt-1">温馨的晚餐时光</div>
+              </button>
+              
+              <button class="meal-option group p-6 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-value="snack" data-text="加餐小食">
+                <div class="text-4xl mb-3">🍴</div>
+                <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">加餐小食</div>
+                <div class="text-xs text-gray-500 mt-1">宵夜下午茶</div>
+              </button>
+            </div>
+          </div>
+        `;
+        
+        // 绑定选项点击事件
+        this.conversationArea.querySelectorAll('.meal-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const text = btn.dataset.text;
+            this.userChoices.mealType = text;
+            this.selectOption(text);
+            setTimeout(() => this.showStep2(), 800);
+          });
+        });
+        
+        this.scrollToBottom();
+      }
+      
+      selectOption(text) {
+        // 显示用户选择的反馈
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'text-center py-4 fade-in';
+        feedbackDiv.innerHTML = `
+          <div class="inline-block px-6 py-3 bg-primary text-white rounded-full text-sm font-medium">
+            ✓ 已选择：${text}
+          </div>
+        `;
+        this.conversationArea.appendChild(feedbackDiv);
+        this.scrollToBottom();
+      }
+      
+      showStep2() {
+        this.updateProgress(2);
+        
+        this.conversationArea.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 shadow-sm fade-in">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-cutlery text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-800 mb-2">你通常喜欢哪种饮食风格？</h3>
+              <p class="text-gray-500 text-sm">收到，是【${this.userChoices.mealType}】呀</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+              <button class="style-option group w-full p-5 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-left flex items-center" data-text="白人漂亮饭">
+                <div class="text-3xl mr-4">🥗</div>
+                <div class="flex-1">
+                  <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">白人漂亮饭</div>
+                  <div class="text-xs text-gray-500 mt-1">简约健康，高颜值轻食</div>
+                </div>
+              </button>
+              
+              <button class="style-option group w-full p-5 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-left flex items-center" data-text="经典菜新做法">
+                <div class="text-3xl mr-4">🍳</div>
+                <div class="flex-1">
+                  <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">经典菜新做法</div>
+                  <div class="text-xs text-gray-500 mt-1">传统风味的创新演绎</div>
+                </div>
+              </button>
+              
+              <button class="style-option group w-full p-5 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-left flex items-center" data-text="西式探索">
+                <div class="text-3xl mr-4">🍝</div>
+                <div class="flex-1">
+                  <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">西式探索</div>
+                  <div class="text-xs text-gray-500 mt-1">异域风情的美食冒险</div>
+                </div>
+              </button>
+              
+              <button class="style-option group w-full p-5 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-left flex items-center" data-text="干净中式">
+                <div class="text-3xl mr-4">🥢</div>
+                <div class="flex-1">
+                  <div class="font-bold text-gray-800 group-hover:text-primary transition-colors">干净中式</div>
+                  <div class="text-xs text-gray-500 mt-1">回归本味的中式料理</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        `;
+        
+        // 绑定选项点击事件
+        this.conversationArea.querySelectorAll('.style-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const text = btn.dataset.text;
+            this.userChoices.cuisineStyle = text;
+            this.selectOption(text);
+            setTimeout(() => this.showStep3(), 800);
+          });
+        });
+        
+        this.scrollToBottom();
+      }
+      
+      showStep3() {
+        this.updateProgress(3);
+        
+        this.conversationArea.innerHTML = `
+          <div class="bg-white rounded-3xl p-6 shadow-sm fade-in">
+            <div class="text-center mb-6">
+              <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-heart text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-gray-800 mb-2">现在嘴里馋什么味儿？</h3>
+              <p class="text-gray-500 text-sm">【${this.userChoices.cuisineStyle}】，这个我拿手</p>
+            </div>
+            
+            <div class="space-y-4 mb-6">
+              <div class="mb-4">
+                <p class="text-sm font-medium text-gray-600 mb-3">🥘 食材偏好</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="来点肉">
+                    <div class="text-2xl mb-2">🥩</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">来点肉</div>
+                  </button>
+                  
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="想要蔬菜">
+                    <div class="text-2xl mb-2">🥬</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">想要蔬菜</div>
+                  </button>
+                </div>
+              </div>
+              
+              <div>
+                <p class="text-sm font-medium text-gray-600 mb-3">👅 口味偏好</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="酸甜开胃">
+                    <div class="text-2xl mb-2">🍯</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">酸甜开胃</div>
+                  </button>
+                  
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="咸鲜下饭">
+                    <div class="text-2xl mb-2">🍚</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">咸鲜下饭</div>
+                  </button>
+                  
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="麻辣过瘾">
+                    <div class="text-2xl mb-2">🌶️</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">麻辣过瘾</div>
+                  </button>
+                  
+                  <button class="flavor-option group p-4 border-2 border-gray-200 rounded-2xl hover:border-primary hover:bg-primary/5 transition-all duration-300 text-center" data-text="清淡本味">
+                    <div class="text-2xl mb-2">🌿</div>
+                    <div class="font-bold text-gray-800 group-hover:text-primary transition-colors text-sm">清淡本味</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        
+        // 绑定选项点击事件
+        this.conversationArea.querySelectorAll('.flavor-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const text = btn.dataset.text;
+            this.userChoices.flavorProfile = text;
+            this.selectOption(text);
+            setTimeout(() => this.generateTopicCard(), 1000);
+          });
+        });
+        
+        this.scrollToBottom();
+      }
+      
+      handleNaturalInput() {
+        const userText = this.naturalInput.value.trim();
+        if (!userText) return;
+        
+        // 根据当前步骤处理自然语言输入
+        if (this.currentStep === 0 || this.currentStep === 1) {
+          this.userChoices.mealType = userText;
+          this.selectOption(userText);
+          setTimeout(() => this.showStep2(), 800);
+        } else if (this.currentStep === 2) {
+          this.userChoices.cuisineStyle = userText;
+          this.selectOption(userText);
+          setTimeout(() => this.showStep3(), 800);
+        } else if (this.currentStep === 3) {
+          this.userChoices.flavorProfile = userText;
+          this.selectOption(userText);
+          setTimeout(() => this.generateTopicCard(), 1000);
+        }
+        
+        this.naturalInput.value = '';
+      }
+      
+      scrollToBottom() {
+        setTimeout(() => {
+          this.conversationArea.scrollTop = this.conversationArea.scrollHeight;
+        }, 100);
+      }
+      
+      generateTopicCard() {
+        // 显示生成状态
+        this.conversationArea.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 shadow-sm fade-in text-center">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-magic text-white text-2xl animate-pulse"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">太棒了！</h3>
+            <p class="text-gray-500 text-sm mb-4">正在为你生成专属美食专题...</p>
+            <div class="flex items-center justify-center space-x-1">
+              <div class="w-2 h-2 bg-primary rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+              <div class="w-2 h-2 bg-primary rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+              <div class="w-2 h-2 bg-primary rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+            </div>
+          </div>
+        `;
+        
+        // 生成并显示专题卡片
+        setTimeout(() => {
+          this.showTopicCard();
+        }, 2500);
+      }
+      
+      showTopicCard() {
+        const topicTitle = this.generateTopicTitle();
+        const topicDesc = this.generateTopicDescription();
+        
+        this.conversationArea.innerHTML = `
+          <div class="bg-gradient-to-br from-primary via-accent to-secondary rounded-3xl shadow-xl p-8 text-white fade-in">
+            <div class="text-center mb-6">
+              <div class="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-star text-white text-3xl"></i>
+              </div>
+              <p class="text-white/80 text-sm font-medium mb-2">🎉 为你定制的美食专题</p>
+              <h3 class="font-bold text-2xl leading-tight mb-4">${topicTitle}</h3>
+              <p class="text-white/90 text-base leading-relaxed">${topicDesc}</p>
+            </div>
+            
+            <div class="flex flex-col items-center space-y-4">
+              <div class="flex items-center space-x-2 text-white/80 text-sm">
+                <i class="fa fa-magic"></i>
+                <span>AI智能推荐</span>
+                <span>•</span>
+                <span>个性化定制</span>
+              </div>
+              <button id="exploreTopicBtn" class="w-full py-4 bg-white text-primary rounded-2xl font-bold text-lg hover:bg-gray-100 hover:shadow-lg transition-all transform hover:scale-105">
+                🍳 探索专题
+              </button>
+            </div>
+          </div>
+        `;
+        
+        // 绑定探索按钮事件
+        this.conversationArea.querySelector('#exploreTopicBtn').addEventListener('click', () => {
+          this.exploreGeneratedTopic(topicTitle, topicDesc);
+        });
+        
+        this.scrollToBottom();
+      }
+      
+      generateTopicTitle() {
+        const { mealType, cuisineStyle, flavorProfile } = this.userChoices;
+        
+        // 标题公式："口味"的"主题""场景"推荐
+        const title = `${flavorProfile}的${cuisineStyle}${mealType}推荐`;
+        return title;
+      }
+      
+      generateTopicDescription() {
+        const { mealType, cuisineStyle, flavorProfile } = this.userChoices;
+        
+        const styleDescriptions = {
+          '白人漂亮饭': '简约健康，高颜值轻食，每一口都是生活的仪式感',
+          '经典菜新做法': '传统风味的创新演绎，熟悉的味道全新的体验',
+          '西式探索': '异域风情的美食冒险，带你品味世界的味道',
+          '干净中式': '回归本味的中式料理，简单食材的极致呈现'
+        };
+        
+        const flavorDescriptions = {
+          '酸甜开胃': '酸甜平衡，唤醒味蕾',
+          '咸鲜下饭': '咸香适中，配米饭绝佳',
+          '麻辣过瘾': '麻辣刺激，越吃越香',
+          '清淡本味': '清香淡雅，品味食材原香',
+          '来点肉': '荤素搭配，营养丰富',
+          '想要蔬菜': '清爽蔬食，健康轻盈'
+        };
+        
+        const styleDesc = styleDescriptions[cuisineStyle] || '精心挑选的美食搭配';
+        const flavorDesc = flavorDescriptions[flavorProfile] || '独特的口味体验';
+        
+        return `${styleDesc}，${flavorDesc}，专为你的${mealType}时光量身定制。`;
+      }
+      
+      exploreGeneratedTopic(topicTitle, topicDesc) {
+        // 显示跳转状态
+        this.conversationArea.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 shadow-sm fade-in text-center">
+            <div class="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-rocket text-white text-2xl animate-pulse"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">🎊 专题创建成功！</h3>
+            <p class="text-gray-500 text-sm mb-4">"${topicTitle}" 已加入你的美食专题</p>
+            <div class="bg-gray-50 rounded-2xl p-4">
+              <p class="text-xs text-gray-600">${topicDesc}</p>
+            </div>
+          </div>
+        `;
+        
+        setTimeout(() => {
+          // 关闭Agent页面，回到主页面
+          document.getElementById('discoveryAgent').classList.add('hidden');
+          
+          // 重置底部导航状态
+          document.querySelectorAll('.bottom-nav a').forEach(link => {
+            link.classList.remove('text-primary');
+            link.classList.add('text-gray-500');
+          });
+          document.getElementById('homeTab').classList.add('text-primary');
+          document.getElementById('homeTab').classList.remove('text-gray-500');
+          
+          // 平滑滚动到页面顶部
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 2000);
+      }
+    }
+    
+    // Agent实例
+    let discoveryAgentInstance = null;
+    
+    // 发现Agent Tab点击事件
+    document.getElementById('discoveryTab').addEventListener('click', (e) => {
+      e.preventDefault();
+      
+      // 显示Agent页面
+      document.getElementById('discoveryAgent').classList.remove('hidden');
+      
+      // 初始化Agent（如果还未初始化）
+      if (!discoveryAgentInstance) {
+        discoveryAgentInstance = new DiscoveryAgent();
+      }
+      
+      // 更新导航栏状态
+      document.querySelectorAll('.bottom-nav a').forEach(link => {
+        link.classList.remove('text-primary');
+        link.classList.add('text-gray-500');
+      });
+      document.getElementById('discoveryTab').classList.add('text-primary');
+      document.getElementById('discoveryTab').classList.remove('text-gray-500');
+    });
+    
+    // 关闭Agent页面
+    document.getElementById('closeDiscovery').addEventListener('click', () => {
+      document.getElementById('discoveryAgent').classList.add('hidden');
+      
+      // 恢复首页导航状态
+      document.querySelectorAll('.bottom-nav a').forEach(link => {
+        link.classList.remove('text-primary');
+        link.classList.add('text-gray-500');
+      });
+      document.getElementById('homeTab').classList.add('text-primary');
+      document.getElementById('homeTab').classList.remove('text-gray-500');
+    });
+    
+    // 底部导航栏其他tab的点击事件
+    // 首页tab
+    document.getElementById('homeTab').addEventListener('click', (e) => {
+      e.preventDefault();
+      
+      // 隐藏Agent页面
+      document.getElementById('discoveryAgent').classList.add('hidden');
+      
+      // 更新导航栏状态
+      document.querySelectorAll('.bottom-nav a').forEach(link => {
+        link.classList.remove('text-primary');
+        link.classList.add('text-gray-500');
+      });
+      document.getElementById('homeTab').classList.add('text-primary');
+      document.getElementById('homeTab').classList.remove('text-gray-500');
+    });
+    
+
+  </script>
+</body>
+</html>
+</
